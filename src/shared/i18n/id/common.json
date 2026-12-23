@@ -1,0 +1,11 @@
+{
+  "appName": "Crew Roster",
+  "demoBanner": "Aplikasi demo, seluruh data fiktif",
+  "loading": "Memuat…",
+  "retry": "Coba lagi",
+  "cancel": "Batal",
+  "backHome": "Kembali ke halaman awal",
+  "requestId": "Kode rujukan: {id}",
+  "version": "Versi {version}",
+  "notAvailableYet": "Halaman ini dikerjakan pada milestone berikutnya."
+}

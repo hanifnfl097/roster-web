@@ -1,0 +1,20 @@
+{
+  "main": "Navigasi utama",
+  "collapse": "Lipat menu",
+  "expand": "Buka menu",
+  "skipToContent": "Lompat ke isi",
+  "roster": "Roster",
+  "periods": "Periode",
+  "leave": "Cuti",
+  "swaps": "Tukar jadwal",
+  "crew": "Kru",
+  "flights": "Penerbangan",
+  "reference": "Referensi",
+  "users": "Pengguna",
+  "audit": "Audit",
+  "reports": "Laporan",
+  "mySchedule": "Jadwal saya",
+  "myLeave": "Cuti saya",
+  "mySwaps": "Tukar jadwal saya",
+  "offline": "Tidak ada koneksi. Perubahan dinonaktifkan sampai koneksi kembali."
+}
