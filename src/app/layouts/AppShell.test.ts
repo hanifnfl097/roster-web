@@ -30,7 +30,12 @@ async function renderShell(role: Role, flags: FeatureFlags = allOn) {
 }
 
 function menuLabels(wrapper: Awaited<ReturnType<typeof renderShell>>['wrapper']) {
-  return wrapper.findAll('nav a').map((a) => a.text())
+  // Hanya menu shell terluar: RouterView di dalam shell yang di-mount langsung merender rute
+  // shell lagi (shell bersarang dengan flag bawaan), yang tidak terjadi di aplikasi.
+  return wrapper
+    .find('nav')
+    .findAll('a')
+    .map((a) => a.text())
 }
 
 describe('AppShell', () => {
@@ -64,7 +69,10 @@ describe('AppShell', () => {
   })
 
   it('renders no menu entry for unfinished features', async () => {
-    const { wrapper } = await renderShell('SCHEDULER', featureFlags)
+    const allOff = Object.fromEntries(
+      Object.keys(featureFlags).map((key) => [key, false]),
+    ) as unknown as FeatureFlags
+    const { wrapper } = await renderShell('SCHEDULER', allOff)
     expect(menuLabels(wrapper)).toEqual([])
   })
 

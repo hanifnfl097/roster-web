@@ -1,0 +1,27 @@
+{
+  "emptyMessage": "Tidak ada pilihan",
+  "emptySearchMessage": "Tidak ada hasil",
+  "emptySelectionMessage": "Belum ada yang dipilih",
+  "searchMessage": "{0} hasil tersedia",
+  "selectionMessage": "{0} dipilih",
+  "aria": {
+    "close": "Tutup",
+    "navigation": "Navigasi",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "trueLabel": "Ya",
+    "falseLabel": "Tidak",
+    "selectAll": "Pilih semua",
+    "unselectAll": "Batalkan semua pilihan",
+    "selectRow": "Baris dipilih",
+    "unselectRow": "Baris tidak dipilih",
+    "rowsPerPageLabel": "Baris per halaman",
+    "pageLabel": "Halaman {page}",
+    "firstPageLabel": "Halaman pertama",
+    "lastPageLabel": "Halaman terakhir",
+    "nextPageLabel": "Halaman berikutnya",
+    "prevPageLabel": "Halaman sebelumnya",
+    "jumpToPageDropdownLabel": "Lompat ke halaman",
+    "jumpToPageInputLabel": "Lompat ke halaman"
+  }
+}

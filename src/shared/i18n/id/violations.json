@@ -1,0 +1,14 @@
+{
+  "title": "Pelanggaran",
+  "groupBy": "Kelompokkan",
+  "groupByCrew": "Per kru",
+  "groupByCode": "Per kode",
+  "empty": "Tidak ada pelanggaran.",
+  "noCrew": "Tidak terkait kru tertentu",
+  "noCode": "Tanpa kode",
+  "rule": "Aturan {rule}",
+  "window": "{start} sampai {end}",
+  "counts": "{errors} galat, {warnings} peringatan",
+  "meter": "{actual} dari batas {limit} {unit}",
+  "openPairing": "Buka pairing terkait"
+}

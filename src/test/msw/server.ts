@@ -1,4 +1,4 @@
 import { setupServer } from 'msw/node'
+import { defaultHandlers } from './handlers'
 
-/** Satu server MSW untuk semua tes; tes menambah penangan lewat server.use(). */
-export const server = setupServer()
+export const server = setupServer(...defaultHandlers)

@@ -13,7 +13,7 @@ import { createGlobalErrorHandler } from './app/errorHandling'
 import { createApis } from './app/providers/apis'
 import { createAppQueryClient } from './app/queryClient'
 import { createAppRouter } from './app/router'
-import { themeOptions } from './app/theme'
+import { primevueLocale, themeOptions } from './app/theme'
 import { provideApis } from './shared/composables/useApis'
 import { createAppI18n } from './shared/i18n'
 import {
@@ -29,7 +29,7 @@ const pinia = createPinia()
 const i18n = createAppI18n()
 app.use(pinia)
 app.use(i18n)
-app.use(PrimeVue, { theme: themeOptions })
+app.use(PrimeVue, { theme: themeOptions, locale: primevueLocale })
 app.use(ToastService)
 app.use(ConfirmationService)
 

@@ -1,0 +1,13 @@
+{
+  "reasonLabel": "Alasan",
+  "reasonHelp": "{min} sampai {max} karakter.",
+  "reasonTooShort": "Alasan minimal {min} karakter.",
+  "reasonTooLong": "Alasan maksimal {max} karakter.",
+  "conflictTitle": "Data sudah diubah orang lain",
+  "conflictBody": "Data ini berubah sejak Anda membukanya. Pilih cara melanjutkan; tidak ada yang disimpan otomatis.",
+  "conflictReload": "Muat ulang data",
+  "conflictReapply": "Terapkan perubahan saya ke data terbaru",
+  "periodPicker": "Periode",
+  "periodPickerPlaceholder": "Pilih periode",
+  "tableEmpty": "Tidak ada data."
+}

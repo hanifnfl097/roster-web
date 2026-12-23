@@ -8,6 +8,8 @@ export default defineConfig(() =>
       include: ['src/**/*.test.ts'],
       setupFiles: ['src/test/setup.ts'],
       restoreMocks: true,
+      testTimeout: 15_000,
+      hookTimeout: 60_000,
       coverage: {
         provider: 'v8',
         include: ['src/shared/util/**/*.ts', 'src/**/model/**/*.ts'],

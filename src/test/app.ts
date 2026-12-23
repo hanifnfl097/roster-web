@@ -14,6 +14,7 @@ import { APIS_KEY } from '@/shared/composables/useApis'
 import { createAppI18n } from '@/shared/i18n'
 import { SESSION_KEY, SessionService, useSessionStore, type SessionStore } from '@/shared/session'
 import { API } from './msw/handlers'
+import primevueLocale from '@/shared/i18n/primevue-id.json'
 
 /** Bagian wrapper yang dipakai tes; tipe lengkap VueWrapper tidak portabel untuk deklarasi. */
 export type TestWrapper = Pick<
@@ -72,10 +73,13 @@ export function mountWithApp<C extends Component>(
         app.pinia,
         i18n,
         app.router,
-        [PrimeVue, { theme: 'none' }],
+        [PrimeVue, { theme: 'none', locale: primevueLocale }],
         ToastService,
         ConfirmationService,
-        [VueQueryPlugin, { queryClient: new QueryClient() }],
+        [
+          VueQueryPlugin,
+          { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+        ],
       ],
       provide: { [APIS_KEY as symbol]: app.apis, [SESSION_KEY as symbol]: app.session },
       ...options.global,
@@ -91,6 +95,9 @@ export function mountShared<C extends Component>(
   return mount(component, {
     attachTo: document.body,
     ...options,
-    global: { plugins: [createAppI18n(), [PrimeVue, { theme: 'none' }]], ...options.global },
+    global: {
+      plugins: [createAppI18n(), [PrimeVue, { theme: 'none', locale: primevueLocale }]],
+      ...options.global,
+    },
   } as ComponentMountingOptions<C>)
 }
