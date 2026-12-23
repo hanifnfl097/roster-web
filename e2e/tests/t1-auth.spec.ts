@@ -63,7 +63,10 @@ test('logout clears the session and back does not reopen protected pages', async
   await logoutViaUi(page)
   expect(await page.evaluate(() => window.sessionStorage.getItem('roster.refresh'))).toBeNull()
   await page.goBack()
-  await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)roster$/)
+  // /roster mengalihkan ke roster periode terbaru (FM1), jadi tujuan kembali adalah salah satunya.
+  await expect(page).toHaveURL(
+    /\/login\?redirect=(%2F|\/)(periods(%2F|\/)[0-9a-f-]{36}(%2F|\/))?roster$/,
+  )
   await expect(page.getByRole('heading', { name: 'Masuk' })).toBeVisible()
 })
 
