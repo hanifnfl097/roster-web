@@ -6,8 +6,14 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **FM0 (fondasi)**. Login, sesi, rute per peran, dan kerangka aplikasi sudah jalan; layar roster,
-kru, dan lainnya menyusul di FM1 sampai FM4 ([docs/PRD-frontend.md](docs/PRD-frontend.md)).
+Status: **FM1 (roster)**. Login dan sesi (FM0), lalu daftar periode, roster periode dalam tampilan Daftar
+pairing dan Papan kru, panel pairing, penugasan dengan dry-run aturan, ganti dan hapus, pelanggaran, dan
+terbit, buka kembali, arsipkan. Kru, cuti, tukar jadwal, dan layar lain menyusul di FM2 sampai FM4
+([docs/PRD-frontend.md](docs/PRD-frontend.md)).
+
+![Roster periode 2027-01, tampilan Daftar pairing dengan panel pairing](docs/img/roster-list.png)
+
+![Roster periode 2027-01, tampilan Papan kru](docs/img/roster-board.png)
 
 ## Stack
 
@@ -83,6 +89,8 @@ docker compose -f e2e/docker-compose.yml down -v
 ## Batasan yang diketahui
 
 - Hanya bahasa Indonesia dan tema terang.
+- Auto-suggest (solver) belum ada; seed 2027-01 baru dapat diterbitkan lewat UI setelah FM3.
+- Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
 - Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4.
 
 ## Lisensi

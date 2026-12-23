@@ -17,12 +17,13 @@ export type FeatureKey =
   | 'myLeave'
   | 'mySwaps'
   | 'notifications'
+  | 'solver'
 
 export type FeatureFlags = Readonly<Record<FeatureKey, boolean>>
 
 export const featureFlags: FeatureFlags = {
-  roster: false,
-  periods: false,
+  roster: true,
+  periods: true,
   leave: false,
   swaps: false,
   crew: false,
@@ -35,4 +36,5 @@ export const featureFlags: FeatureFlags = {
   myLeave: false,
   mySwaps: false,
   notifications: false,
+  solver: false,
 }

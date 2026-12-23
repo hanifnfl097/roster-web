@@ -5,6 +5,7 @@ import { computed, nextTick, onErrorCaptured, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import ErrorState from '@/shared/components/ErrorState.vue'
+import PeriodPicker from '@/shared/components/PeriodPicker.vue'
 import { useSession, useSessionStore } from '@/shared/session'
 import { appEnv } from '@/shared/util/env'
 import { ROLE_LABEL_KEYS } from '@/shared/util/permissions'
@@ -31,8 +32,9 @@ onErrorCaptured((error) => {
   return false
 })
 
+// Hanya jalur: perubahan query (panel, filter) tidak memindahkan fokus.
 watch(
-  () => route.fullPath,
+  () => route.path,
   async () => {
     renderError.value = null
     await nextTick()
@@ -87,7 +89,9 @@ async function logout(): Promise<void> {
     </aside>
 
     <header class="topbar">
-      <div class="topbar-start" />
+      <div class="topbar-start">
+        <PeriodPicker v-if="typeof route.params.periodId === 'string'" />
+      </div>
       <div class="topbar-end">
         <span v-if="store.user" class="user" data-testid="current-user">
           <i class="pi pi-user" aria-hidden="true" />

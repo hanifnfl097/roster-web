@@ -39,6 +39,35 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
 14. **`e2e.yml` dipicu semua pull request** (bukan hanya ke `main`) agar cabang milestone teruji sebelum
     PR dibuka.
 
+### FM1 (roster)
+
+15. **T4 dan Definition of Done memakai periode kecil dari fixture API.** Seed 2027-01 punya sekitar 208
+    kursi kosong dan pairing `P2701-T7-1` yang tidak dapat diisi siapa pun, sehingga baru dapat terbit
+    lewat UI setelah solver (FM3). `e2e/support/api.ts` membuat periode `2027-02` berisi satu pairing
+    A320 CGK-SUB-CGK; T4 menguji terbit ditolak (`COMPLEMENT_INCOMPLETE`), mengisi enam kursi lewat
+    dialog, lalu terbit berhasil.
+16. **Polling perubahan rekan memakai `size=20`**, bukan `size=1`. Satu kejadian tidak dapat membedakan
+    perubahan sendiri dari perubahan rekan; banner muncul bila ada kejadian dengan `actorUserId` selain
+    pengguna aktif.
+17. **Kolom Rute dibangun dari `GET /flights?periodId=`.** Item `legs` pada `PairingResponse` hanya
+    membawa `flightId`; kode bandara diambil dari `GET /airports`. Leg yang tidak bersambung ditulis
+    berurutan (`CGK-SUB-DPS-CGK`), data tak dikenal sebagai `?`.
+18. **Tombol Auto-suggest disembunyikan sampai FM3** lewat feature flag `solver`.
+19. **Namespace pesan roster bernama `rosterUi`**, bukan `roster`, karena kunci penyimpanan
+    `roster.refresh` dan `roster.ui.sidebarCollapsed` akan terbaca sebagai kunci pesan oleh `i18n:check`.
+    Teks bawaan PrimeVue (label aria, pesan kosong) ada di `src/shared/i18n/primevue-id.json`.
+20. **Pemetaan galat ke toast pindah ke `src/shared/util/errorToast.ts`** agar dipakai `useNotify` di
+    fitur tanpa mengimpor lapisan `app`; `app/errorHandling.ts` mendelegasikan ke sana.
+21. **Dialog Ganti memakai daftar kru aktif bila posisi sudah penuh** (keputusan pemilik proyek). Kontrak
+    `GET /pairings/{id}/candidates` mengembalikan daftar kosong untuk posisi penuh, yang selalu terjadi saat
+    mengganti kru di pairing penuh. Dialog lalu memakai `GET /crew-members?status=ACTIVE&position=`,
+    tanpa kru yang sudah ada di pairing dan tanpa petunjuk kelayakan; keputusan akhir dari respons
+    `PUT /assignments/{id}` (422 menampilkan `violations`). Lihat CONTRACT_QUESTIONS butir 5.
+22. **Tema menggelapkan dua warna redup Aura** (`button.outlined.secondary`, `togglebutton`) dari
+    `surface.500` ke `surface.600`, karena kontrasnya 4,3:1 di atas latar abu muda dan axe menolaknya.
+23. **Vite `optimizeDeps.entries` memuat `src/features/*/index.ts`.** Fitur dimuat malas oleh router;
+    tanpa ini server dev baru menemukan dependensinya saat rute dibuka dan impor dinamis pertama gagal.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

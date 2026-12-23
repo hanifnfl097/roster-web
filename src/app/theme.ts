@@ -28,9 +28,23 @@ export const RosterPreset = definePreset(Aura, {
       },
     },
   },
+  // surface.500 di atas surface.100 hanya 4,3:1; WCAG AA butuh 4,5:1 (axe di T2).
+  components: {
+    button: {
+      colorScheme: { light: { outlined: { secondary: { color: '{surface.600}' } } } },
+    },
+    togglebutton: {
+      colorScheme: {
+        light: { root: { color: '{surface.600}' }, icon: { color: '{surface.600}' } },
+      },
+    },
+  },
 })
 
 export const themeOptions = {
   preset: RosterPreset,
   options: { darkModeSelector: false as const, cssLayer: false as const },
 }
+
+/** Teks bawaan komponen PrimeVue (label aria, pesan kosong) dalam bahasa Indonesia. */
+export { default as primevueLocale } from '@/shared/i18n/primevue-id.json'

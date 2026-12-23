@@ -10,6 +10,11 @@ export function createViteConfig(mode: string): UserConfig {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
+    optimizeDeps: {
+      // Fitur dimuat malas oleh router; tanpa ini Vite dev baru menemukan dependensinya (misalnya
+      // DataTable) saat rute dibuka, mengoptimasi ulang, dan impor dinamis pertama gagal.
+      entries: ['index.html', 'src/features/*/index.ts'],
+    },
     server: {
       port: 5173,
       strictPort: true,

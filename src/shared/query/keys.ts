@@ -1,0 +1,21 @@
+/**
+ * Semua kunci TanStack Query di satu tempat (PRD frontend 17). Awalan kunci sama dengan nama
+ * di tabel invalidasi, sehingga invalidasi per awalan mengenai semua varian filternya.
+ */
+export const queryKeys = {
+  periods: (filters: object = {}) => ['roster-periods', 'list', filters] as const,
+  period: (id: string) => ['roster-periods', 'detail', id] as const,
+  periodSummary: (id: string) => ['period-summary', id] as const,
+  violations: (periodId: string, filters: object = {}) =>
+    ['violations', periodId, filters] as const,
+  pairings: (periodId: string, filters: object = {}) => ['pairings', periodId, filters] as const,
+  pairing: (id: string) => ['pairings', 'detail', id] as const,
+  candidates: (pairingId: string, position: string) => ['candidates', pairingId, position] as const,
+  assignments: (periodId: string) => ['assignments', periodId] as const,
+  crew: (filters: object = {}) => ['crew', 'list', filters] as const,
+  absences: (crewId: string, range: object = {}) => ['absences', crewId, range] as const,
+  flights: (periodId: string) => ['flights', periodId] as const,
+  aircraftTypes: () => ['aircraft-types'] as const,
+  airports: () => ['airports'] as const,
+  audit: (filters: object = {}) => ['audit', filters] as const,
+} as const

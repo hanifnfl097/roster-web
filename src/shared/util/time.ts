@@ -9,7 +9,9 @@ import {
   eachDayOfInterval,
   endOfMonth,
   format,
+  isWeekend,
   startOfMonth,
+  subMilliseconds,
 } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
 import { now } from './clock'
@@ -112,6 +114,24 @@ export function eachDayWib(from: DateInput, to: DateInput): string[] {
   return eachDayOfInterval({ start: toDate(from), end: toDate(to) }, { in: inWib }).map((day) =>
     format(day, 'yyyy-MM-dd', { in: inWib }),
   )
+}
+
+/**
+ * Tanggal WIB terakhir yang disentuh rentang [start, end). Akhir tepat tengah malam WIB tidak
+ * menyentuh hari berikutnya.
+ */
+export function lastDayTouchedWib(end: DateInput): string {
+  return format(subMilliseconds(toDate(end), 1), 'yyyy-MM-dd', { in: inWib })
+}
+
+/** Sabtu atau Minggu menurut kalender WIB. */
+export function isWeekendWib(value: DateInput): boolean {
+  return isWeekend(toDate(value), { in: inWib })
+}
+
+/** Angka tanggal dan singkatan hari untuk kepala kolom: { day: '15', weekday: 'Jum' }. */
+export function dayHeaderWib(value: DateInput): { day: string; weekday: string } {
+  return { day: fmt(value, 'd'), weekday: fmt(value, 'EEE') }
 }
 
 export function isSameDayWib(a: DateInput, b: DateInput): boolean {

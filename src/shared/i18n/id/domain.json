@@ -1,0 +1,15 @@
+{
+  "position": {
+    "CAPTAIN": "Kapten",
+    "FIRST_OFFICER": "Kopilot",
+    "PURSER": "Purser",
+    "FLIGHT_ATTENDANT": "Pramugari/a"
+  },
+  "absence": {
+    "ANNUAL_LEAVE": "Cuti tahunan",
+    "SICK": "Sakit",
+    "TRAINING": "Pelatihan",
+    "OTHER": "Lainnya"
+  },
+  "absenceShort": { "ANNUAL_LEAVE": "CT", "SICK": "SK", "TRAINING": "LT", "OTHER": "LN" }
+}

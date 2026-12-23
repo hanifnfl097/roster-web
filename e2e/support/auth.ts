@@ -16,3 +16,9 @@ export async function logoutViaUi(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Keluar' }).click()
   await expect(page).toHaveURL(/\/login$/)
 }
+
+/** Masuk dan tunggu sampai aplikasi meninggalkan /login, sebelum langkah berikutnya bernavigasi. */
+export async function signIn(page: Page, username: string): Promise<void> {
+  await loginViaUi(page, username)
+  await expect(page).not.toHaveURL(/\/login/)
+}

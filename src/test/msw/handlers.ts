@@ -41,3 +41,16 @@ export function errorHandler(
 ) {
   return http[method](`${API}${path}`, () => errorResponse(code, status, extra, headers))
 }
+
+/** Halaman kosong berbentuk PageResponse kontrak. */
+export function emptyPage() {
+  return { content: [], page: { number: 0, size: 20, totalElements: 0, totalPages: 0 } }
+}
+
+/**
+ * Penangan bawaan untuk data yang dimuat halaman awal peran (misalnya /roster memuat daftar
+ * periode). Tes yang membutuhkan data lain menimpanya dengan server.use().
+ */
+export const defaultHandlers = [
+  http.get(`${API}/api/v1/roster-periods`, () => HttpResponse.json(emptyPage())),
+]

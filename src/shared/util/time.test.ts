@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { setClockForTests } from './clock'
 import {
+  dayHeaderWib,
   dayOffsetWib,
   daysUntil,
   eachDayWib,
@@ -11,6 +12,8 @@ import {
   formatMonth,
   formatTime,
   isSameDayWib,
+  isWeekendWib,
+  lastDayTouchedWib,
   minutesToDuration,
   nowIso,
   startOfMonthWib,
@@ -28,6 +31,9 @@ function snapshot() {
     dateOnly: formatDate('2027-02-01'),
     wire: wibToUtcIso('2027-02-02', '05:30'),
     parts: utcIsoToWibParts('2027-02-01T22:30:00Z'),
+    lastTouched: lastDayTouchedWib('2027-02-01T17:00:00Z'),
+    weekend: isWeekendWib('2027-02-06'),
+    header: dayHeaderWib('2027-02-01T22:30:00Z'),
     start: startOfMonthWib('2027-01-31T17:30:00Z'),
     end: endOfMonthWib('2027-01-31T17:30:00Z'),
     days: eachDayWib('2027-02-27', '2027-03-02'),
@@ -134,5 +140,19 @@ describe('time (PRD frontend 18)', () => {
     it('produces the same output as in UTC', () => {
       expect(snapshot()).toEqual(expected)
     })
+  })
+
+  it('gives the last WIB day touched by a span; an end exactly at midnight stays on the day before', () => {
+    expect(lastDayTouchedWib('2027-02-01T17:00:00Z')).toBe('2027-02-01')
+    expect(lastDayTouchedWib('2027-02-01T17:00:01Z')).toBe('2027-02-02')
+    expect(lastDayTouchedWib('2027-02-01T10:00:00Z')).toBe('2027-02-01')
+  })
+
+  it('knows weekends and day headers in WIB', () => {
+    expect(isWeekendWib('2027-02-06')).toBe(true)
+    expect(isWeekendWib('2027-02-08')).toBe(false)
+    // Jumat 5 Feb 17:30Z = Sabtu 6 Feb 00:30 WIB.
+    expect(isWeekendWib('2027-02-05T17:30:00Z')).toBe(true)
+    expect(dayHeaderWib('2027-02-05')).toEqual({ day: '5', weekday: 'Jum' })
   })
 })

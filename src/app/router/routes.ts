@@ -1,6 +1,7 @@
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import type { Role } from '@/shared/util/permissions'
 import { LoginView } from '@/features/auth'
+import { featureFlags } from '../featureFlags'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -20,6 +21,11 @@ const C: readonly Role[] = ['CREW']
 
 const Placeholder = () => import('../views/PlaceholderView.vue')
 const AppShell = () => import('../layouts/AppShell.vue')
+const roster = () => import('@/features/roster')
+const periods = () => import('@/features/periods')
+const periodIdProp = (route: RouteLocationNormalized) => ({
+  periodId: String(route.params.periodId),
+})
 
 /** Peta rute PRD frontend 8. Halaman yang belum dikerjakan memakai PlaceholderView. */
 export const routes: RouteRecordRaw[] = [
@@ -50,25 +56,27 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'roster',
         name: 'roster',
-        component: Placeholder,
+        component: () => roster().then((m) => m.RosterShortcutView),
         meta: { titleKey: 'pages.roster', roles: SA },
       },
       {
         path: 'periods',
         name: 'periods',
-        component: Placeholder,
+        component: () => periods().then((m) => m.PeriodsView),
         meta: { titleKey: 'pages.periods', roles: SA },
       },
       {
         path: 'periods/:periodId/roster',
         name: 'period-roster',
-        component: Placeholder,
+        component: () => roster().then((m) => m.RosterView),
+        props: (route) => ({ ...periodIdProp(route), solverEnabled: featureFlags.solver }),
         meta: { titleKey: 'pages.periodRoster', roles: SA },
       },
       {
         path: 'periods/:periodId/violations',
         name: 'period-violations',
-        component: Placeholder,
+        component: () => roster().then((m) => m.PeriodViolationsView),
+        props: periodIdProp,
         meta: { titleKey: 'pages.periodViolations', roles: SA },
       },
       {

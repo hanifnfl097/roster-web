@@ -1,0 +1,21 @@
+{
+  "name": "Nama",
+  "range": "Rentang",
+  "status": "Status",
+  "actions": "Aksi",
+  "openRoster": "Buka roster",
+  "create": "Buat periode",
+  "createTitle": "Buat periode roster",
+  "createSubmit": "Buat",
+  "startDate": "Tanggal mulai",
+  "endDate": "Tanggal selesai",
+  "nameHelp": "Misalnya Februari 2027.",
+  "nameRequired": "Nama wajib diisi.",
+  "nameTooLong": "Nama maksimal {max} karakter.",
+  "dateRequired": "Tanggal wajib diisi.",
+  "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai.",
+  "created": "Periode {name} dibuat.",
+  "empty": "Belum ada periode.",
+  "emptyBody": "Buat periode untuk mulai menyusun roster.",
+  "tableLabel": "Daftar periode roster"
+}
