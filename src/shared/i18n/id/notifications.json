@@ -1,0 +1,13 @@
+{
+  "bell": "Notifikasi",
+  "bellUnread": "Notifikasi, {n} belum dibaca",
+  "latest": "Notifikasi terbaru",
+  "seeAll": "Lihat semua",
+  "empty": "Belum ada notifikasi.",
+  "emptyUnread": "Tidak ada notifikasi yang belum dibaca.",
+  "unreadOnly": "Hanya belum dibaca",
+  "markAll": "Tandai semua dibaca",
+  "markedAll": "Semua notifikasi ditandai dibaca.",
+  "unread": "Belum dibaca",
+  "listLabel": "Daftar notifikasi"
+}

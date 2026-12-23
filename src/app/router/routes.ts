@@ -11,6 +11,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Peran yang boleh membuka rute; kosong = semua peran yang sudah masuk. */
     roles?: readonly Role[]
+    /** Halaman belum dikerjakan (PlaceholderView); tujuan notifikasi ke sini dilewati. */
+    placeholder?: boolean
   }
 }
 
@@ -23,12 +25,14 @@ const Placeholder = () => import('../views/PlaceholderView.vue')
 const AppShell = () => import('../layouts/AppShell.vue')
 const roster = () => import('@/features/roster')
 const periods = () => import('@/features/periods')
+const me = () => import('@/features/me')
+const notifications = () => import('@/features/notifications')
 const periodIdProp = (route: RouteLocationNormalized) => ({
   periodId: String(route.params.periodId),
 })
 
 /** Peta rute PRD frontend 8. Halaman yang belum dikerjakan memakai PlaceholderView. */
-export const routes: RouteRecordRaw[] = [
+const routeTable: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'login',
@@ -85,7 +89,12 @@ export const routes: RouteRecordRaw[] = [
         component: Placeholder,
         meta: { titleKey: 'pages.periodSolver', roles: S },
       },
-      { path: 'me', name: 'me', component: Placeholder, meta: { titleKey: 'pages.me', roles: C } },
+      {
+        path: 'me',
+        name: 'me',
+        component: () => me().then((m) => m.MyScheduleView),
+        meta: { titleKey: 'pages.me', roles: C },
+      },
       {
         path: 'me/leave',
         name: 'me-leave',
@@ -155,7 +164,7 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'notifications',
         name: 'notifications',
-        component: Placeholder,
+        component: () => notifications().then((m) => m.NotificationsView),
         meta: { titleKey: 'pages.notifications' },
       },
     ],
@@ -167,3 +176,20 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'pages.notFound', public: true },
   },
 ]
+
+/** Menandai rute yang masih PlaceholderView dengan meta.placeholder. */
+function markPlaceholders(records: RouteRecordRaw[]): RouteRecordRaw[] {
+  return records.map((record) => {
+    const children = record.children ? markPlaceholders(record.children) : undefined
+    const placeholder = 'component' in record && record.component === Placeholder
+    return {
+      ...record,
+      ...(children ? { children } : {}),
+      ...(placeholder
+        ? { meta: { ...record.meta, titleKey: record.meta?.titleKey ?? '', placeholder: true } }
+        : {}),
+    } as RouteRecordRaw
+  })
+}
+
+export const routes: RouteRecordRaw[] = markPlaceholders(routeTable)

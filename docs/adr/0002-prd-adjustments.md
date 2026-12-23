@@ -68,6 +68,31 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
 23. **Vite `optimizeDeps.entries` memuat `src/features/*/index.ts`.** Fitur dimuat malas oleh router;
     tanpa ini server dev baru menemukan dependensinya saat rute dibuka dan impor dinamis pertama gagal.
 
+## FM2
+
+24. **Tipe notifikasi mengikuti kontrak** (`CREDENTIAL_EXPIRING`, `ROSTER_PUBLISHED`, `ASSIGNMENT_CHANGED`,
+    `SWAP_REQUESTED`, `SWAP_DECIDED`, `LEAVE_DECIDED`). Judul dan isi tampil apa adanya dari API; tipe
+    yang belum dikenal tetap tampil dan hanya ditandai dibaca. Menutup CONTRACT_QUESTIONS butir 2.
+25. **"Terbit" bagi kru berarti PUBLISHED atau ARCHIVED.** `GET /me/schedule` memuat keduanya, jadi bulan
+    awal `/me` dan keadaan kosong "Belum ada jadwal terbit" memakai aturan yang sama.
+26. **Bulan tujuan notifikasi roster diambil dari `payload.periodId`** lalu `startDate` periodenya, dari
+    daftar `GET /roster-periods` yang sudah ter-cache (dimuat ulang bila periodenya belum ada). Payload
+    lain tidak dibaca.
+27. **Notifikasi yang tujuannya belum dibangun hanya ditandai dibaca.** Rute PlaceholderView ditandai
+    `meta.placeholder`; cuti dan tukar jadwal (FM3) otomatis menjadi tujuan setelah layarnya ada.
+28. **`/notifications` berupa daftar berpaging, bukan tabel.** Judul, isi, dan waktu dalam tabel bergulir
+    mendatar di layar 375 px; daftar kartu memenuhi syarat tanpa gulir mendatar.
+29. **Jumlah belum dibaca dari `GET /notifications?unread=true&size=1`** (`page.totalElements`), karena
+    kontrak tidak punya endpoint jumlah. Polling 60 detik lewat `usePolling`; bila jumlah berubah, daftar
+    lonceng dimuat ulang. E2E memajukan jam dengan `page.clock`.
+30. **Kartu batas jam menampilkan semua batas dari `GET /me/limits`**, dengan label dari API. Backend
+    mengirim juga batas 24 jam selain tiga batas yang disebut PRD; frontend tidak menyaringnya.
+31. **Tampilan ponsel (di bawah 768 px):** menu menjadi laci dari tombol di bilah atas, nama pengguna hanya
+    untuk pembaca layar, tombol Keluar tanpa teks (tetap ber-`aria-label`), kartu batas jam dua kolom.
+32. **Unduhan iCal masuk FM2.** Berkas diambil lewat klien API (header Bearer) sebagai Blob, lalu diunduh
+    sebagai `jadwal-YYYY-MM.ics`.
+33. **Hari yang dipilih di Kalender disimpan di URL** (`date`) dan menjadi `asOf` kartu batas jam.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

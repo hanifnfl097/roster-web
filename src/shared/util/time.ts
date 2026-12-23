@@ -165,3 +165,37 @@ export function nowIso(): string {
     .toISOString()
     .replace(/\.\d{3}Z$/, 'Z')
 }
+
+/** Tanggal hari ini menurut kalender WIB (YYYY-MM-DD). */
+export function todayWib(): string {
+  return toWibDate(nowIso())
+}
+
+const MONTH_ONLY = /^(\d{4})-(\d{2})$/
+
+/** Bulan YYYY-MM yang valid (01 sampai 12). */
+export function isMonth(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const match = MONTH_ONLY.exec(value)
+  return match !== null && Number(match[2]) >= 1 && Number(match[2]) <= 12
+}
+
+/** Bulan YYYY-MM digeser sejumlah bulan; aritmetika kalender murni, tanpa zona. */
+export function shiftMonth(month: string, delta: number): string {
+  const match = MONTH_ONLY.exec(month)
+  if (!match) throw new RangeError(`Bukan bulan YYYY-MM: ${month}`)
+  const index = Number(match[1]) * 12 + Number(match[2]) - 1 + delta
+  const year = Math.floor(index / 12)
+  return `${year}-${String((index % 12) + 1).padStart(2, '0')}`
+}
+
+/** Tanggal pertama dan terakhir bulan YYYY-MM, untuk parameter from dan to. */
+export function monthRange(month: string): { from: string; to: string } {
+  const from = `${month}-01`
+  return { from, to: endOfMonthWib(from) }
+}
+
+/** Hari dalam pekan menurut ISO (1 Senin sampai 7 Minggu) di kalender WIB. */
+export function isoWeekdayWib(value: DateInput): number {
+  return Number(fmt(value, 'i'))
+}

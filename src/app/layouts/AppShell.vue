@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useOnline } from '@vueuse/core'
 import Button from 'primevue/button'
+import Drawer from 'primevue/drawer'
 import { computed, nextTick, onErrorCaptured, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import { NotificationBell } from '@/features/notifications'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import PeriodPicker from '@/shared/components/PeriodPicker.vue'
 import { useSession, useSessionStore } from '@/shared/session'
@@ -26,6 +28,8 @@ const online = useOnline()
 const menu = computed(() => menuFor(store.role, props.flags))
 const renderError = ref<unknown>(null)
 const loggingOut = ref(false)
+/** Laci menu di bawah 768 px (PRD frontend 9), menggantikan bilah samping. */
+const menuOpen = ref(false)
 
 onErrorCaptured((error) => {
   renderError.value = error
@@ -37,6 +41,7 @@ watch(
   () => route.path,
   async () => {
     renderError.value = null
+    menuOpen.value = false
     await nextTick()
     document.querySelector<HTMLElement>('#main-content [data-page-heading]')?.focus()
   },
@@ -90,16 +95,29 @@ async function logout(): Promise<void> {
 
     <header class="topbar">
       <div class="topbar-start">
+        <Button
+          class="menu-button"
+          icon="pi pi-bars"
+          text
+          severity="secondary"
+          :aria-label="t('nav.openMenu')"
+          :aria-expanded="menuOpen"
+          aria-controls="mobile-menu"
+          @click="menuOpen = true"
+        />
         <PeriodPicker v-if="typeof route.params.periodId === 'string'" />
       </div>
       <div class="topbar-end">
+        <NotificationBell v-if="props.flags.notifications && store.user" />
         <span v-if="store.user" class="user" data-testid="current-user">
           <i class="pi pi-user" aria-hidden="true" />
-          <span>{{ store.user.username }}</span>
+          <span class="username">{{ store.user.username }}</span>
           <span v-if="store.role" class="role">{{ t(ROLE_LABEL_KEYS[store.role]) }}</span>
         </span>
         <Button
           :label="t('auth.logout')"
+          :aria-label="t('auth.logout')"
+          class="logout"
           icon="pi pi-sign-out"
           severity="secondary"
           outlined
@@ -109,6 +127,25 @@ async function logout(): Promise<void> {
         />
       </div>
     </header>
+
+    <Drawer
+      v-model:visible="menuOpen"
+      position="left"
+      :header="t('common.appName')"
+      :aria-label="t('nav.main')"
+      class="mobile-menu"
+    >
+      <nav id="mobile-menu" :aria-label="t('nav.main')">
+        <ul>
+          <li v-for="entry in menu" :key="entry.routeName">
+            <RouterLink :to="{ name: entry.routeName }" class="nav-link" active-class="active">
+              <i :class="entry.icon" aria-hidden="true" />
+              <span>{{ t(entry.labelKey) }}</span>
+            </RouterLink>
+          </li>
+        </ul>
+      </nav>
+    </Drawer>
 
     <div v-if="!online" class="offline" role="status">{{ t('nav.offline') }}</div>
 
@@ -219,10 +256,16 @@ nav ul {
   background: var(--c-surface);
 }
 
+.topbar-start,
 .topbar-end {
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.menu-button {
+  display: none;
 }
 
 .user {
@@ -274,6 +317,32 @@ nav ul {
   .topbar,
   .content {
     padding-inline: var(--space-4);
+  }
+
+  .topbar {
+    gap: var(--space-2);
+  }
+
+  .topbar-end {
+    gap: var(--space-2);
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  /* Nama pengguna tetap terbaca oleh pembaca layar; lencana peran tetap tampil. */
+  .username {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .logout :deep(.p-button-label) {
+    display: none;
   }
 }
 </style>

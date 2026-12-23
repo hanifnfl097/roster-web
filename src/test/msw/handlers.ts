@@ -53,4 +53,6 @@ export function emptyPage() {
  */
 export const defaultHandlers = [
   http.get(`${API}/api/v1/roster-periods`, () => HttpResponse.json(emptyPage())),
+  // Lonceng notifikasi di bilah atas memuat jumlah belum dibaca untuk semua peran.
+  http.get(`${API}/api/v1/notifications`, () => HttpResponse.json(emptyPage())),
 ]
