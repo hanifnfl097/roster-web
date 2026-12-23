@@ -1,0 +1,28 @@
+{
+  "unknown": "Tidak dikenal",
+  "period": { "DRAFT": "Draf", "PUBLISHED": "Terbit", "ARCHIVED": "Arsip" },
+  "leave": {
+    "PENDING": "Menunggu",
+    "APPROVED": "Disetujui",
+    "REJECTED": "Ditolak",
+    "CANCELLED": "Dibatalkan"
+  },
+  "swap": {
+    "PENDING_PEER": "Menunggu rekan",
+    "PENDING_SCHEDULER": "Menunggu scheduler",
+    "APPROVED": "Disetujui",
+    "REJECTED": "Ditolak",
+    "CANCELLED": "Dibatalkan",
+    "EXPIRED": "Kedaluwarsa"
+  },
+  "solver": {
+    "QUEUED": "Antre",
+    "RUNNING": "Berjalan",
+    "SUCCEEDED": "Berhasil",
+    "INFEASIBLE": "Tidak ada solusi",
+    "TIMEOUT": "Waktu habis",
+    "FAILED": "Gagal",
+    "CANCELLED": "Dibatalkan"
+  },
+  "severity": { "ERROR": "Galat", "WARNING": "Peringatan" }
+}

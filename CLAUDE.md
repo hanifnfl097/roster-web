@@ -3,6 +3,7 @@
 Spesifikasi lengkap: docs/PRD-frontend.md. Kontrak backend: contract/openapi.json dan contract/CONTRACT.md. Baca bagian PRD yang relevan sebelum mengerjakan milestone.
 
 ## Perintah
+
 - Pasang dependensi: pnpm install
 - Dev server: pnpm dev (proxy /api ke backend lokal, lihat vite.config.ts)
 - Tipe dari kontrak: pnpm gen:api
@@ -11,6 +12,7 @@ Spesifikasi lengkap: docs/PRD-frontend.md. Kontrak backend: contract/openapi.jso
 - E2E: pnpm e2e (butuh backend demo berjalan)
 
 ## Aturan keras
+
 1. Tipe request dan response berasal dari contract/openapi.json lewat pnpm gen:api. Jangan menulis tipe API dengan tangan dan jangan mengedit berkas hasil generate.
 2. Komponen dan halaman tidak memanggil fetch atau klien HTTP langsung. Semua akses backend lewat lapisan api/ memakai interface XApi dengan implementasi XApiImpl (PRD bagian 5 dan 6).
 3. Jangan mengarang endpoint, field, kode galat, atau aturan bisnis. Aturan roster hanya dihitung backend; frontend menampilkan pelanggaran dari API dan tidak menghitung ulang batas jam. Bila kontrak diam, berhenti dan tanya.
@@ -23,10 +25,12 @@ Spesifikasi lengkap: docs/PRD-frontend.md. Kontrak backend: contract/openapi.jso
 10. Data fiktif saja. Jangan commit rahasia, URL internal, atau kata sandi nyata. Jangan push ke main.
 
 ## Gaya
+
 - Vue 3 Composition API dengan <script setup lang="ts">, TypeScript strict, tanpa any.
 - Satu fitur satu folder di src/features/<nama>; komponen bersama di src/shared.
 - Kode, nama berkas, pesan commit: Inggris. Teks pengguna: Indonesia.
 - Conventional Commits. Satu milestone = satu branch = satu PR.
 
 ## Selesai berarti
+
 pnpm check hijau, E2E milestone hijau terhadap backend demo, kriteria milestone di PRD bagian 22 terpenuhi, README diperbarui.

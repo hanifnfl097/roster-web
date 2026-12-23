@@ -1,0 +1,10 @@
+{
+  "generic": "Terjadi kesalahan. Muat ulang halaman lalu coba lagi.",
+  "malformed": "Permintaan tidak dapat dibaca.",
+  "forbidden": "Anda tidak punya izin untuk aksi ini.",
+  "idempotencyReused": "Permintaan ini sudah dikirim dengan isian berbeda. Muat ulang dan coba lagi.",
+  "rateLimited": "Terlalu banyak permintaan, coba lagi sebentar.",
+  "server": "Terjadi kesalahan di server.",
+  "network": "Tidak dapat menghubungi server. Coba lagi.",
+  "unexpected": "Terjadi kesalahan tak terduga."
+}
