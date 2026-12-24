@@ -1,0 +1,11 @@
+{
+  "required": "Wajib diisi.",
+  "tooLong": "Maksimal {max} karakter.",
+  "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai.",
+  "save": "Simpan",
+  "add": "Tambah",
+  "discardTitle": "Buang perubahan?",
+  "discardBody": "Isian yang belum disimpan akan hilang.",
+  "discardConfirm": "Buang perubahan",
+  "keepEditing": "Lanjut mengisi"
+}

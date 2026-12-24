@@ -128,11 +128,25 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
 41. **Lama berjalan solver adalah perkiraan dari jam klien** (label "perkiraan"), karena klien API tidak
     membuka header `Date`. Polling berjalan tiap 2 detik, melambat menjadi 5 detik setelah 5 menit tanpa
     perubahan, berhenti di status akhir, dan berhenti selama tab tersembunyi.
-42. **Skenario Demo menghapus `P2701-T7-1` lewat fixture API** (`DELETE /pairings/{id}`) setelah solver,
-    karena pairing itu mustahil diisi; hapus pairing di UI baru ada di FM4. Batas waktu solver di Demo 120
+42. **Skenario Demo menghapus `P2701-T7-1` lewat tombol Hapus pairing di panel** setelah solver, karena
+    pairing itu mustahil diisi. Sampai FM3 langkah ini memakai fixture API; sejak FM4a lewat UI. Batas waktu solver di Demo 120
     detik; tes menunggu hasilnya sampai 3 menit. Batas job E2E di CI naik menjadi 30 menit.
 43. **Kontras warna tema:** teks Toast dan Message memakai warna `.700`/`.800`, dan tombol bahaya memakai
     `red.700`. Warna bawaan Aura di bawah 4,5:1, temuan axe di T6.
+44. **Layar Penerbangan memilih periode lewat `?period=`**, bawaan periode DRAFT terbaru (atau terbaru bila tidak
+    ada DRAFT). Tombol tulis dan hapus hanya untuk periode DRAFT; hapus hanya untuk penerbangan tanpa pairing.
+    Jam di formulir dalam WIB dan dikirim sebagai UTC.
+45. **Tab Jadwal di detail kru memakai ulang agenda dan kartu batas dari `features/me`** (lewat `index.ts`) dengan
+    sumber `/crew-members/{id}/schedule` dan `/limits`, bukan komponen baru.
+46. **Ambang 30 hari kredensial hanya untuk tampilan** (nada peringatan); aturan kedaluwarsa tetap milik backend
+    lewat `daysUntilExpiry` dan pelanggaran rule engine.
+47. **Penyusun pairing tanpa seret dan lepas:** tombol tambah ke duty, pindah duty, naik/turun, dan keluarkan.
+    `legNo` berurutan untuk seluruh pairing (unik per pairing, PRD backend 7.4) dan `dutyNo` mulai 1 per duty;
+    keduanya dihitung fungsi murni `buildLegs()`. Ubah leg dan Hapus pairing hanya di periode DRAFT; hapus
+    dimatikan selama ada penugasan. 422 `PAIRING_INVALID` menampilkan `details[]` dan `violations[]` apa
+    adanya, dan dialog tetap terbuka.
+48. **Komplemen tipe pesawat dikirim utuh** (`PUT /aircraft-types/{id}/complements`), diurutkan menurut urutan
+    posisi; validasi klien hanya kelengkapan baris, posisi ganda, dan jumlah bilangan bulat positif.
 
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 

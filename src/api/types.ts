@@ -56,10 +56,34 @@ export type CrewPage = Schemas['PageResponseCrewMemberResponse']
 export type CrewQuery = QueryOf<'/api/v1/crew-members'>
 export type AbsenceResponse = Schemas['AbsenceResponse']
 export type AbsenceType = NonNullable<AbsenceResponse['type']>
+export type CrewMemberRequest = Schemas['CrewMemberRequest']
+export type RoleGroup = NonNullable<CrewMemberResponse['roleGroup']>
+export type CrewStatus = NonNullable<CrewMemberResponse['status']>
+export type QualificationResponse = Schemas['QualificationResponse']
+export type QualificationRequest = Schemas['QualificationRequest']
+export type CredentialResponse = Schemas['CredentialResponse']
+export type CredentialRequest = Schemas['CredentialRequest']
+export type CredentialType = NonNullable<CredentialResponse['type']>
+export type AbsenceRequest = Schemas['AbsenceRequest']
 
 export type FlightResponse = Schemas['FlightResponse']
 export type FlightPage = Schemas['PageResponseFlightResponse']
 export type FlightQuery = QueryOf<'/api/v1/flights'>
+export type FlightRequest = Schemas['FlightRequest']
+export type FlightUpdateRequest = Schemas['FlightUpdateRequest']
+export type FlightStatus = NonNullable<FlightResponse['status']>
+export type PairingRequest = Schemas['PairingRequest']
+export type LegRequest = Schemas['LegRequest']
+
+export type UserResponse = Schemas['UserResponse']
+export type UserPage = Schemas['PageResponseUserResponse']
+export type UserQuery = QueryOf<'/api/v1/users'>
+export type CreateUserRequest = Schemas['CreateUserRequest']
+export type UpdateUserRequest = Schemas['UpdateUserRequest']
+
+export type WorkloadReport = Schemas['WorkloadReport']
+export type CrewWorkload = Schemas['CrewWorkload']
+export type PositionWorkload = Schemas['PositionWorkload']
 
 export type AuditEvent = Schemas['AuditEvent']
 export type AuditPage = Schemas['PageResponseAuditEvent']

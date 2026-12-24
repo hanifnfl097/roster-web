@@ -30,6 +30,10 @@ const notifications = () => import('@/features/notifications')
 const leave = () => import('@/features/leave')
 const swaps = () => import('@/features/swaps')
 const solver = () => import('@/features/solver')
+const crew = () => import('@/features/crew')
+const flights = () => import('@/features/flights')
+const reference = () => import('@/features/reference')
+const users = () => import('@/features/users')
 const periodIdProp = (route: RouteLocationNormalized) => ({
   periodId: String(route.params.periodId),
 })
@@ -127,31 +131,32 @@ const routeTable: RouteRecordRaw[] = [
       {
         path: 'crew',
         name: 'crew',
-        component: Placeholder,
+        component: () => crew().then((m) => m.CrewListView),
         meta: { titleKey: 'pages.crew', roles: SA },
       },
       {
         path: 'crew/:crewId',
         name: 'crew-detail',
-        component: Placeholder,
+        component: () => crew().then((m) => m.CrewDetailView),
+        props: (route) => ({ crewId: String(route.params.crewId) }),
         meta: { titleKey: 'pages.crewDetail', roles: SA },
       },
       {
         path: 'flights',
         name: 'flights',
-        component: Placeholder,
+        component: () => flights().then((m) => m.FlightsView),
         meta: { titleKey: 'pages.flights', roles: SA },
       },
       {
         path: 'reference',
         name: 'reference',
-        component: Placeholder,
+        component: () => reference().then((m) => m.ReferenceView),
         meta: { titleKey: 'pages.reference', roles: SA },
       },
       {
         path: 'users',
         name: 'users',
-        component: Placeholder,
+        component: () => users().then((m) => m.UsersView),
         meta: { titleKey: 'pages.users', roles: A },
       },
       {

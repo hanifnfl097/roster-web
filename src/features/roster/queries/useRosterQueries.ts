@@ -5,6 +5,7 @@ import { useApis } from '@/shared/composables/useApis'
 import { fetchAllPages, queryKeys } from '@/shared/query'
 
 export { useActiveCrew } from '@/shared/composables/useCrewDirectory'
+export { useAircraftTypes, useAirports } from '@/shared/composables/useReferenceData'
 
 /**
  * Data layar roster (PRD frontend 11): setiap kebutuhan satu kueri ter-cache. Layar hanya
@@ -100,24 +101,6 @@ export function useCrewByPosition(
       ),
     enabled: computed(() => toValue(enabled)),
     staleTime: 60_000,
-  })
-}
-
-export function useAircraftTypes() {
-  const { reference } = useApis()
-  return useQuery({
-    queryKey: queryKeys.aircraftTypes(),
-    queryFn: () => fetchAllPages((page, size) => reference.aircraftTypes({ page, size })),
-    staleTime: 5 * 60_000,
-  })
-}
-
-export function useAirports() {
-  const { reference } = useApis()
-  return useQuery({
-    queryKey: queryKeys.airports(),
-    queryFn: () => fetchAllPages((page, size) => reference.airports({ page, size })),
-    staleTime: 5 * 60_000,
   })
 }
 

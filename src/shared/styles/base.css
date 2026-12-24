@@ -61,3 +61,51 @@ h2 {
     transition-duration: 0ms !important;
   }
 }
+
+/* Halaman daftar data master (FM4): kepala dengan aksi, baris filter, tautan baris. */
+.list-page {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.list-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.list-page-head h1 {
+  margin: 0;
+}
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.filter-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

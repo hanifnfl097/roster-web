@@ -15,6 +15,8 @@ import { PeriodsApiImpl } from '@/api/periods/PeriodsApiImpl'
 import { ReferenceApiImpl } from '@/api/reference/ReferenceApiImpl'
 import { ScheduleApiImpl } from '@/api/schedule/ScheduleApiImpl'
 import { SolverApiImpl } from '@/api/solver/SolverApiImpl'
+import { ReportsApiImpl } from '@/api/reports/ReportsApiImpl'
+import { UsersApiImpl } from '@/api/users/UsersApiImpl'
 import { SwapsApiImpl } from '@/api/swaps/SwapsApiImpl'
 
 export function createApis(client: ApiClient): Apis {
@@ -32,5 +34,7 @@ export function createApis(client: ApiClient): Apis {
     leave: new LeaveApiImpl(client),
     swaps: new SwapsApiImpl(client),
     solver: new SolverApiImpl(client),
+    users: new UsersApiImpl(client),
+    reports: new ReportsApiImpl(client),
   }
 }

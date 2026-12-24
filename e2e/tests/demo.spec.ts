@@ -5,8 +5,8 @@ import { freshPage, signIn } from '../support/auth'
 
 // Skenario Demo (PRD frontend 19, ADR 0002): scheduler membuka periode seed 2027-01, menjalankan
 // auto-suggest dan menerima semua usulan, sehingga slot kosong berkurang. Pairing P2701-T7-1 yang
-// mustahil diisi dihapus lewat fixture API (hapus pairing di UI baru ada di FM4), lalu periode
-// diterbitkan dan ad-1003 melihat jadwal Januari.
+// mustahil diisi dihapus lewat tombol Hapus pairing di panel (FM4), lalu periode diterbitkan dan
+// ad-1003 melihat jadwal Januari.
 const T7 = 'P2701-T7-1'
 
 interface Summary {
@@ -66,13 +66,19 @@ test('the scheduler fills January with the solver, publishes it, and crew see it
   const emptyAfter = after.slots.required - after.slots.filled
   expect(emptyAfter).toBeLessThan(emptyBefore)
 
-  // Fixture: T7 tidak dapat diisi aturan mana pun; dihapus agar periode bisa terbit.
+  // T7 tidak dapat diisi aturan mana pun; scheduler menghapusnya di panel agar periode bisa terbit.
   const t7 = await pairingByCode(api, period.id, T7)
-  const fresh = await api.get<{ version: number }>(`/api/v1/pairings/${t7.id}`)
-  await api.del(`/api/v1/pairings/${t7.id}`, { 'If-Match': `"${fresh.version}"` })
   await api.dispose()
-
-  await page.getByRole('link', { name: 'Kembali ke roster' }).click()
+  await page.goto(`/periods/${period.id}/roster?pairing=${t7.id}`)
+  const panel = page.getByTestId('pairing-panel')
+  await expect(panel.getByRole('heading', { name: T7 })).toBeVisible()
+  await panel.getByRole('button', { name: 'Hapus pairing' }).click()
+  await page
+    .getByRole('dialog', { name: `Hapus pairing ${T7}?` })
+    .getByRole('button', { name: 'Hapus pairing' })
+    .click()
+  await expect(page.getByText(`Pairing ${T7} dihapus.`)).toBeVisible()
+  await expect(panel).toHaveCount(0)
   await page.getByRole('button', { name: 'Terbitkan', exact: true }).click()
   await page
     .getByRole('dialog', { name: 'Terbitkan 2027-01?' })

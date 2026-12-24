@@ -37,7 +37,7 @@ describe('menuFor', () => {
       menuFor('SCHEDULER', { ...allOn, leave: false, swaps: false }).map((m) => m.routeName),
     ).not.toContain('leave')
     expect(menuFor(null, allOn)).toEqual([])
-    // FM3: seluruh menu kru sudah jadi; menu scheduler memuat antrean cuti dan tukar jadwal.
+    // FM4a: data master aktif; audit dan laporan menyusul di FM4b.
     expect(menuFor('CREW', featureFlags).map((m) => m.routeName)).toEqual([
       'me',
       'me-leave',
@@ -48,7 +48,12 @@ describe('menuFor', () => {
       'periods',
       'leave',
       'swaps',
+      'crew',
+      'flights',
+      'reference',
     ])
+    expect(menuFor('ADMIN', featureFlags).map((m) => m.routeName)).toContain('users')
+    expect(menuFor('SCHEDULER', featureFlags).map((m) => m.routeName)).not.toContain('users')
   })
 
   it('never offers user management to the scheduler', () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
 import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
@@ -10,11 +11,13 @@ import type { Severity, Violation } from '@/api/types'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import ViolationList from '@/shared/components/ViolationList.vue'
+import { usePermissions } from '@/shared/composables/usePermissions'
 import { queryKeys } from '@/shared/query'
 import { isUuid } from '@/shared/util/uuid'
 import { eachDayWib, lastDayTouchedWib, toWibDate } from '@/shared/util/time'
 import CollaboratorBanner from '../components/CollaboratorBanner.vue'
 import CrewBoard from '../components/CrewBoard.vue'
+import PairingBuilderDialog from '../components/PairingBuilderDialog.vue'
 import PairingList from '../components/PairingList.vue'
 import PairingPanel from '../components/PairingPanel.vue'
 import PeriodHeader from '../components/PeriodHeader.vue'
@@ -138,6 +141,15 @@ function clearViolationFilter(): void {
 function selectPairing(pairingId: string): void {
   setQuery({ pairing: pairingId }, 'push')
 }
+/** Buat pairing dari tampilan Daftar: SCHEDULER dan ADMIN, hanya periode DRAFT (PRD frontend 13). */
+const { can } = usePermissions()
+const canCreatePairing = computed(
+  () => can('editPeriodFlightsPairings') && period.data.value?.status === 'DRAFT',
+)
+const builderOpen = ref(false)
+function onPairingCreated(saved: { id?: string }): void {
+  if (saved.id) selectPairing(saved.id)
+}
 function closePanel(): void {
   setQuery({ pairing: undefined })
 }
@@ -202,7 +214,21 @@ const notEditable = computed(() => period.data.value?.status === 'ARCHIVED')
         <RouterLink :to="{ name: 'period-violations', params: { periodId } }" class="link">
           {{ t('rosterUi.violationsPage') }}
         </RouterLink>
+        <Button
+          v-if="canCreatePairing && view === 'list'"
+          class="create-pairing"
+          :label="t('rosterUi.builder.createButton')"
+          icon="pi pi-plus"
+          size="small"
+          @click="builderOpen = true"
+        />
       </div>
+      <PairingBuilderDialog
+        v-if="canCreatePairing"
+        v-model:visible="builderOpen"
+        :period-id="periodId"
+        @saved="onPairingCreated"
+      />
 
       <div class="workspace" :class="{ 'with-panel': selectedPairing }">
         <div class="main">
@@ -279,6 +305,10 @@ const notEditable = computed(() => period.data.value?.status === 'ARCHIVED')
 </template>
 
 <style scoped>
+.create-pairing {
+  margin-left: auto;
+}
+
 .page {
   display: grid;
   gap: var(--space-4);

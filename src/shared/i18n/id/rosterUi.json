@@ -8,7 +8,11 @@
   "openViolations": "Pelanggaran: {errors} galat, {warnings} peringatan",
   "violationsFiltered": "Daftar difilter.",
   "violationsPage": "Halaman pelanggaran",
-  "view": { "label": "Tampilan", "board": "Papan kru", "list": "Daftar pairing" },
+  "view": {
+    "label": "Tampilan",
+    "board": "Papan kru",
+    "list": "Daftar pairing"
+  },
   "summary": {
     "pairings": "Pairing",
     "slots": "Kursi terisi",
@@ -135,9 +139,46 @@
     "legendError": "Galat",
     "legendWarning": "Peringatan"
   },
-  "violations": { "severity": "Tingkat", "code": "Kode", "crew": "Kru" },
+  "violations": {
+    "severity": "Tingkat",
+    "code": "Kode",
+    "crew": "Kru"
+  },
   "collaborator": {
     "changed": "Rekan mengubah roster ini.",
     "reload": "Muat ulang"
+  },
+  "builder": {
+    "createButton": "Buat pairing",
+    "createTitle": "Buat pairing",
+    "editTitle": "Ubah leg {code}",
+    "create": "Buat pairing",
+    "created": "Pairing {code} dibuat.",
+    "updated": "Leg {code} disimpan.",
+    "editLegs": "Ubah leg",
+    "delete": "Hapus pairing",
+    "deleteTitle": "Hapus pairing {code}?",
+    "deleteBody": "Pairing dihapus dan penerbangannya kembali bebas.",
+    "deleted": "Pairing {code} dihapus.",
+    "deleteBlocked": "Tidak dapat dihapus: masih ada {n} penugasan. Hapus penugasannya dulu.",
+    "code": "Kode pairing",
+    "aircraftType": "Tipe pesawat",
+    "base": "Base",
+    "freeFlights": "Penerbangan bebas",
+    "addTo": "Tambahkan ke",
+    "duty": "Duty {n}",
+    "newDuty": "Duty baru",
+    "add": "Tambah",
+    "addFlight": "Tambahkan {flight}",
+    "noFreeFlights": "Tidak ada penerbangan bebas di periode ini.",
+    "legs": "Leg terpilih ({n})",
+    "legsRequired": "Pilih minimal satu penerbangan.",
+    "noLegs": "Belum ada leg",
+    "noLegsBody": "Tambahkan penerbangan dari daftar di kiri.",
+    "moveUp": "Naikkan {flight}",
+    "moveDown": "Turunkan {flight}",
+    "toPreviousDuty": "Pindahkan {flight} ke duty sebelumnya",
+    "toNextDuty": "Pindahkan {flight} ke duty berikutnya",
+    "removeLeg": "Keluarkan {flight}"
   }
 }

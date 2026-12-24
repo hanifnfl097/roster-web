@@ -25,6 +25,9 @@ import { violationsForAssignment, worstSeverity } from '@/shared/util/violations
 import { usePairingDetail } from '../queries/useRosterQueries'
 import { useAssignmentMutations, usePeriodReload } from '../queries/useRosterMutations'
 import AssignDialog from './AssignDialog.vue'
+import PairingBuilderDialog from './PairingBuilderDialog.vue'
+import { canDeletePairing } from '../model/legBuilder'
+import { usePairingMutations } from '../queries/usePairingMutations'
 
 const props = defineProps<{
   pairingId: string
@@ -40,6 +43,29 @@ const reload = usePeriodReload()
 const { remove } = useAssignmentMutations()
 
 const detail = usePairingDetail(() => props.pairingId)
+const pairingWrites = usePairingMutations()
+/** Ubah leg dan hapus pairing: SCHEDULER dan ADMIN, hanya periode DRAFT (PRD frontend 13). */
+const canEditLegs = computed(
+  () => can('editPeriodFlightsPairings') && props.periodStatus === 'DRAFT',
+)
+const assignmentCount = computed(() => detail.data.value?.assignments?.length ?? 0)
+const builderOpen = ref(false)
+const deleteOpen = ref(false)
+
+async function deletePairing(): Promise<void> {
+  const data = detail.data.value
+  if (!data?.id) return
+  try {
+    await pairingWrites.remove.mutateAsync({ id: data.id, version: data.version ?? 0 })
+    notify.success(t('rosterUi.builder.deleted', { code: data.code ?? '' }))
+    deleteOpen.value = false
+    emit('close')
+  } catch (error) {
+    deleteOpen.value = false
+    notify.error(error)
+    void detail.refetch()
+  }
+}
 const pairing = computed(() => detail.data.value)
 const canWrite = computed(
   () =>
@@ -178,6 +204,30 @@ async function onConflictReload(): Promise<void> {
         @click="emit('close')"
       />
     </header>
+
+    <div v-if="pairing && canEditLegs" class="pairing-actions">
+      <Button
+        :label="t('rosterUi.builder.editLegs')"
+        icon="pi pi-pencil"
+        size="small"
+        severity="secondary"
+        outlined
+        @click="builderOpen = true"
+      />
+      <Button
+        :label="t('rosterUi.builder.delete')"
+        icon="pi pi-trash"
+        size="small"
+        severity="danger"
+        outlined
+        :disabled="!canDeletePairing(assignmentCount)"
+        :aria-describedby="canDeletePairing(assignmentCount) ? undefined : 'pairing-delete-note'"
+        @click="deleteOpen = true"
+      />
+      <small v-if="!canDeletePairing(assignmentCount)" id="pairing-delete-note" class="muted">
+        {{ t('rosterUi.builder.deleteBlocked', { n: assignmentCount }) }}
+      </small>
+    </div>
 
     <ErrorState v-if="detail.error.value" :error="detail.error.value" @retry="detail.refetch()" />
     <LoadingSkeleton v-else-if="!pairing" :rows="6" />
@@ -337,10 +387,35 @@ async function onConflictReload(): Promise<void> {
       :can-reapply="false"
       @reload="onConflictReload"
     />
+    <PairingBuilderDialog
+      v-if="pairing && canEditLegs"
+      v-model:visible="builderOpen"
+      :period-id="pairing.periodId ?? ''"
+      :pairing="pairing"
+      @reload="detail.refetch()"
+    />
+    <ConfirmDialog
+      v-model:visible="deleteOpen"
+      :title="t('rosterUi.builder.deleteTitle', { code: pairing?.code ?? '' })"
+      :confirm-label="t('rosterUi.builder.delete')"
+      danger
+      :loading="pairingWrites.remove.isPending.value"
+      @confirm="deletePairing"
+    >
+      {{ t('rosterUi.builder.deleteBody') }}
+    </ConfirmDialog>
   </aside>
 </template>
 
 <style scoped>
+.pairing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
 .panel {
   display: grid;
   /* Kolom grid ikut menyempit; tanpa ini isi tab mendorong panel melewati tepi layar. */
