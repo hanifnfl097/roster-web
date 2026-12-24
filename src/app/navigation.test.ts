@@ -37,7 +37,7 @@ describe('menuFor', () => {
       menuFor('SCHEDULER', { ...allOn, leave: false, swaps: false }).map((m) => m.routeName),
     ).not.toContain('leave')
     expect(menuFor(null, allOn)).toEqual([])
-    // FM4a: data master aktif; audit dan laporan menyusul di FM4b.
+    // FM4b: semua menu aktif; tidak ada lagi rute placeholder di menu.
     expect(menuFor('CREW', featureFlags).map((m) => m.routeName)).toEqual([
       'me',
       'me-leave',
@@ -51,7 +51,12 @@ describe('menuFor', () => {
       'crew',
       'flights',
       'reference',
+      'audit',
+      'reports-workload',
     ])
+    expect(menuFor('ADMIN', featureFlags).map((m) => m.routeName)).toEqual(
+      MENU_BY_ROLE.ADMIN.map((m) => m.routeName),
+    )
     expect(menuFor('ADMIN', featureFlags).map((m) => m.routeName)).toContain('users')
     expect(menuFor('SCHEDULER', featureFlags).map((m) => m.routeName)).not.toContain('users')
   })

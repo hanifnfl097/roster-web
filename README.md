@@ -6,14 +6,19 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **FM4a (data master)**. Login dan sesi (FM0); roster periode, penugasan dengan
-dry-run aturan, pelanggaran, terbit, buka kembali, arsipkan (FM1); jadwal pribadi kru `/me`, lonceng dan
-halaman notifikasi, menu laci di ponsel (FM2); pengajuan dan persetujuan cuti, tukar jadwal dari kartu duty
-sampai disetujui scheduler, dan auto-suggest (solver) dengan polling, usulan, dan terima semua atau sebagian
-(FM3); data master: kru dengan lima tab (profil, kualifikasi, kredensial, absensi, jadwal dan batas),
-penerbangan per periode, penyusun pairing (buat, ubah leg, hapus), referensi bandara dan tipe pesawat
-beserta komplemen, dan pengguna (FM4a). Audit, laporan beban kerja, dan compose satu perintah menyusul di FM4b
-([docs/PRD-frontend.md](docs/PRD-frontend.md)). Butuh backend **v1.1.0** atau lebih baru.
+Status: **v1.0.0**, seluruh fase 2 (FM0 sampai FM4) selesai. Butuh backend **v1.1.0** atau lebih baru.
+Spesifikasi: [docs/PRD-frontend.md](docs/PRD-frontend.md); laporan rilis: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
+
+## Fitur menurut peran
+
+| Peran     | Yang bisa dilakukan                                                                                                                                                                                                                                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scheduler | Membuat periode; menyusun roster lewat Daftar pairing dan Papan kru dengan dry-run aturan sebelum menugaskan; melihat pelanggaran; menerbitkan, membuka kembali, dan mengarsipkan; auto-suggest (solver) dan menerima usulan semua atau sebagian; menyetujui cuti dan tukar jadwal; data master kru, penerbangan, pairing, dan referensi; audit; laporan beban kerja |
+| Admin     | Sama dengan scheduler untuk periode, roster, data master, audit, dan laporan, tanpa antrean cuti dan tukar; mengelola pengguna dan perannya                                                                                                                                                                                                                          |
+| Kru       | Jadwal pribadi `/me` (agenda dan kalender WIB, sisa batas jam terbang, unduh iCal); mengajukan cuti; mengajukan tukar jadwal dari kartu duty; notifikasi                                                                                                                                                                                                             |
+
+Semua aturan roster dihitung backend. Peran di frontend hanya menyembunyikan tombol dan rute; otorisasi tetap
+di backend.
 
 ![Roster periode 2027-01, tampilan Daftar pairing dengan panel pairing](docs/img/roster-list.png)
 
@@ -51,10 +56,26 @@ flowchart LR
 
 Aturan ini dijaga oleh ESLint (`eslint-plugin-boundaries`, `no-restricted-*`) dan `src/test/architecture.test.ts`.
 
+## Menjalankan (satu perintah)
+
+Butuh Docker dengan plugin compose. Menjalankan database, API, pekerja solver, dan web dari citra rilis
+backend dan build lokal frontend:
+
+```bash
+cp .env.compose.example .env      # isi setiap nilai "replace" dengan nilai acak; jangan di-commit
+docker compose up -d --build --wait
+# buka http://localhost:8081
+docker compose down               # tambah -v untuk menghapus data
+```
+
+Hanya web yang membuka port host; API dan database tetap di jaringan compose. Demo publik (VPS dengan Caddy,
+PaaS, atau tautan sementara lewat Cloudflare quick tunnel dengan `docker compose --profile tunnel up -d`)
+dijelaskan di [docs/deploy.md](docs/deploy.md).
+
 ## Menjalankan (dev)
 
 Butuh Node 24 dan pnpm 10 (`corepack enable`), serta backend yang berjalan di `http://localhost:8080`
-(lihat README backend).
+(lihat README backend). Untuk sekadar mencoba, jalur satu perintah di atas lebih mudah.
 
 ```bash
 pnpm install
@@ -62,13 +83,11 @@ cp .env.example .env.local   # opsional; bawaan sudah menunjuk backend lokal
 pnpm dev                     # http://localhost:5173, /api diproksikan ke backend
 ```
 
-Compose satu perintah (frontend + backend + database) menyusul di FM4b.
-
 ## Akun demo
 
 Nama pengguna: `admin`, `scheduler1`, `scheduler2`, `ad-1001` sampai `ad-1049` (kru). Kata sandi demo
 ada di [README backend](https://github.com/hanifnfl097/aerodemo#readme); tidak ditulis di repo ini atau
-di bundel.
+di bundel. Pada compose satu perintah, kata sandinya adalah `ROSTER_DEMO_PASSWORD` yang Anda isi di `.env`.
 
 ## Tes
 
@@ -77,6 +96,7 @@ di bundel.
 | `pnpm verify` | Sama dengan CI: tipe kontrak terbaru, lint, format, typecheck, Vitest + cakupan, i18n, tes kontrak, build |
 | `pnpm test`   | Vitest (unit dan komponen, API dipalsukan dengan MSW)                                                     |
 | `pnpm e2e`    | Playwright terhadap backend E2E (di bawah)                                                                |
+| `pnpm build`  | Typecheck lalu build produksi ke `dist/`                                                                  |
 
 E2E memakai backend terpisah agar data demo di mesin Anda tidak tersentuh:
 
@@ -88,21 +108,54 @@ pnpm e2e
 docker compose -f e2e/docker-compose.yml down -v
 ```
 
-Skenario T1 sampai T9 dan Demo; Demo menjalankan solver sungguhan, sehingga rangkaian penuh butuh sekitar
-6 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan `1.1.0`).
+Skenario T1 sampai T9, Demo, dan a11y (axe dan CSP pada halaman utama tiap peran); Demo menjalankan solver
+sungguhan, sehingga rangkaian penuh butuh sekitar 7 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan
+`1.1.0`).
+
+Waktu muat pada 4G tersimulasi diukur terhadap citra web (`docker compose up`), tidak berjalan di CI biasa:
+
+```bash
+E2E_PERF=1 E2E_BASE_URL=http://localhost:8081 pnpm exec playwright test e2e/tests/perf.spec.ts
+```
+
+Hasil terakhir: `/login` siap dalam 2,0 s dan `/me` dalam 2,6 s (batas PRD 3 s); chart.js hanya terunduh di
+halaman laporan.
+
+## Rilis
+
+Tag `v*` menjalankan `.github/workflows/release.yml`: `pnpm verify`, pemeriksaan kata sandi demo di bundel, build
+citra `ghcr.io/hanifnfl097/roster-web` (amd64 dan arm64) yang dipindai Trivy, lalu GitHub Release.
 
 ## Keputusan desain
 
 - [ADR 0001: versi pustaka](docs/adr/0001-versions.md)
 - [ADR 0002: penyesuaian terhadap PRD](docs/adr/0002-prd-adjustments.md)
 - [Pertanyaan kontrak](docs/CONTRACT_QUESTIONS.md)
+- [Penerapan demo](docs/deploy.md)
+- [Laporan rilis v1.0.0](docs/FINAL_REPORT.md)
+- Backend: [hanifnfl097/aerodemo](https://github.com/hanifnfl097/aerodemo#readme)
 
 ## Batasan yang diketahui
 
 - Hanya bahasa Indonesia dan tema terang.
 - Lama berjalan solver adalah perkiraan dari jam peramban (ADR 0002 butir 41).
 - Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
-- Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4b.
+- Pelaku di audit hanya username; kontrak tidak memuat perannya (ADR 0002 butir 50).
+- Tabel laporan tanpa jumlah pairing per kru; skema laporan tidak memilikinya (ADR 0002 butir 53).
+- Penyusun pairing memakai tombol, bukan seret dan lepas (ADR 0002 butir 47).
+
+## Yang akan saya kerjakan berikutnya
+
+Hal yang sengaja dipotong dari v1.0.0:
+
+1. Petunjuk kelayakan pada dialog Ganti untuk posisi yang sudah penuh, setelah backend menyediakan kandidat
+   untuk slot terisi (CONTRACT_QUESTIONS butir 5).
+2. Peran pelaku di audit dan urutan audit yang bisa dipilih, bila backend menambahkannya ke kontrak
+   (butir 7).
+3. Ekspor audit dan laporan (CSV), di luar MVP PRD.
+4. Tema gelap dan antarmuka bahasa Inggris; struktur i18n dan token warna sudah siap.
+5. Seret dan lepas di penyusun pairing dan Papan kru, dengan alternatif keyboard yang setara.
+6. Pengukuran waktu muat otomatis di CI (Lighthouse CI terhadap citra rilis) dan uji visual.
 
 ## Lisensi
 

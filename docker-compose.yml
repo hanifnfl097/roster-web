@@ -1,0 +1,71 @@
+# Aplikasi lengkap dengan satu perintah (PRD frontend 20): database, API, pekerja solver, dan web.
+#   cp .env.compose.example .env      # lalu isi setiap nilai "replace" (jangan di-commit)
+#   docker compose up -d --build      # aplikasi di http://localhost:8081
+#   docker compose down               # berhenti; tambah -v untuk menghapus data
+# Demo sesuai permintaan tanpa port masuk atau domain (Cloudflare quick tunnel, lihat docs/deploy.md):
+#   docker compose --profile tunnel up -d
+#   docker compose logs tunnel        # alamat https://<kata>.trycloudflare.com
+# Hanya web yang membuka port host; API dan database tetap di jaringan compose.
+name: roster-web
+
+x-backend: &backend
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - roster-web-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *backend
+    image: ghcr.io/hanifnfl097/aerodemo-api:${ROSTER_IMAGE_TAG:-1.1.0}
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  solver:
+    <<: *backend
+    image: ghcr.io/hanifnfl097/aerodemo-solver:${ROSTER_IMAGE_TAG:-1.1.0}
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  web:
+    image: ghcr.io/hanifnfl097/roster-web:${WEB_IMAGE_TAG:-local}
+    build:
+      context: .
+      args:
+        VITE_APP_VERSION: ${WEB_IMAGE_TAG:-local}
+        VITE_DEMO_HINTS: ${VITE_DEMO_HINTS:-false}
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: api:8080
+    ports:
+      - '${WEB_HOST_PORT:-8081}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Opsional: tautan publik sementara ke web (alamat acak, berubah setiap mulai, tanpa jaminan).
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://web:8080
+    depends_on:
+      - web
+
+volumes:
+  roster-web-pgdata:

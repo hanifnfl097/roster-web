@@ -6,11 +6,11 @@ import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
-import { computed, provide, ref } from 'vue'
+import { computed, defineAsyncComponent, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
-import { SwapRequestDialog, type SwapSource } from '@/features/swaps'
+import type { SwapSource } from '@/features/swaps'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -88,8 +88,14 @@ const weeks = computed(() =>
 const tab = ref<string>(wide.value ? 'calendar' : 'agenda')
 
 const { can } = usePermissions()
+// Dialog tukar (dan modul swaps beserta DataTable-nya) baru diunduh saat kru pertama kali
+// menekan Tukar, agar /me tetap ringan pada 4G. Keadaan awal dialog sama dengan hasil reset-nya.
+const SwapRequestDialog = defineAsyncComponent(() =>
+  import('@/features/swaps').then((m) => m.SwapRequestDialog),
+)
 const swapSource = ref<SwapSource | null>(null)
 const swapOpen = ref(false)
+const swapMounted = ref(false)
 provide(SWAP_ACTION, {
   canSwap(duty: AgendaDuty): boolean {
     if (!props.swapEnabled || !can('requestSwap') || !duty.assignmentId) return false
@@ -104,6 +110,7 @@ provide(SWAP_ACTION, {
       position: duty.position,
       report: duty.report,
     }
+    swapMounted.value = true
     swapOpen.value = true
   },
 })
@@ -184,7 +191,11 @@ async function downloadIcs(): Promise<void> {
         </TabPanels>
       </Tabs>
     </template>
-    <SwapRequestDialog v-if="swapEnabled" v-model:visible="swapOpen" :source="swapSource" />
+    <SwapRequestDialog
+      v-if="swapEnabled && swapMounted"
+      v-model:visible="swapOpen"
+      :source="swapSource"
+    />
   </section>
 </template>
 

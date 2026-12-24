@@ -148,6 +148,44 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
 48. **Komplemen tipe pesawat dikirim utuh** (`PUT /aircraft-types/{id}/complements`), diurutkan menurut urutan
     posisi; validasi klien hanya kelengkapan baris, posisi ganda, dan jumlah bilangan bulat positif.
 
+49. **Daftar audit tanpa `sort`.** Backend selalu mengurutkan terbaru dulu dan menolak setiap `sort` dengan 400,
+    walau kontrak mendeklarasikannya (CONTRACT_QUESTIONS butir 7). Ditemukan oleh spec a11y terhadap backend nyata.
+50. **Pelaku audit hanya username** (atau "Sistem" bila kosong). PRD meminta username dan peran, tetapi `AuditEvent` tidak
+    memuat peran.
+51. **Alasan audit dibaca dari `after`**: `changeReason` untuk penugasan dan `reason` untuk `PERIOD_REOPENED`; selain itu
+    kosong. Rentang tanggal filter berarti hari penuh WIB: `from` pukul 00.00 WIB, `to` pukul 23.59.59 WIB, dikirim UTC.
+52. **Rincian audit dibuka di baris** (bukan halaman baru): tabel sebelum/sesudah yang menandai nilai berubah, `requestId`, dan
+    JSON mentah dalam `<details>`. Objek bertaut hanya bila layarnya ada dan peran boleh membukanya; kejadian
+    `*_DELETED` dan penugasan tidak bertaut.
+53. **Tabel laporan tanpa kolom "jumlah pairing"**, karena `CrewWorkload` tidak memilikinya. Sebagai gantinya tampil
+    `dutyDays` dan `layoverNights` dari skema. Dua angka ringkasan (rata-rata dan simpangan baku populasi jam terbang)
+    dihitung di klien dengan label; ringkasan per posisi memakai `positions[]` backend apa adanya.
+54. **Periode bawaan laporan** adalah periode PUBLISHED terbaru (atau terbaru bila belum ada), disimpan di `?period=`.
+55. **Grafik laporan satu seri**, batang horizontal urut menurun, warna `#257de0` (lolos pemeriksa palet pada latar
+    terang), tanpa legenda dan tanpa animasi. Dibungkus `role="img"` dengan ringkasan; tabel adalah alternatif teksnya.
+    chart.js 4.6.3 dimuat malas oleh PrimeVue Chart dan hanya terunduh di halaman laporan (diuji di `perf.spec.ts`).
+56. **Pemecahan bundel**: Rolldown (Vite 8) memakai `codeSplitting`, bukan `manualChunks`. Satu grup `vendor-vue`
+    (vue, router, Pinia, i18n) dan `inlineChunks` 8 KiB. Grup TanStack dan PrimeUIX diukur lalu ditolak karena menarik
+    modul rute malas ke muatan awal. Muatan awal 168,4 kB gzip (satu chunk 625 kB, peringatan Vite) menjadi 190,3 kB gzip
+    tanpa chunk di atas 500 kB; imbalannya `/me` turun dari 3,6 s menjadi 2,6 s pada 4G (butir 57).
+57. **Waktu muat diukur terhadap citra nginx** (gzip, sama dengan produksi), bukan `vite preview`, dengan profil
+    Lighthouse "Slow 4G" lewat CDP. Dua perbaikan agar `/me` di bawah 3 s: komponen rute mulai diunduh sebelum
+    pemulihan sesi selesai (`preloadRouteComponents`), dan dialog tukar di `/me` dimuat malas saat Tukar ditekan.
+58. **CSP** persis PRD 20, ditambah `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `font-src 'self' data:`
+    (primeicons), `X-Frame-Options: DENY`, dan `Cross-Origin-Opener-Policy: same-origin`. Konsol bebas pelanggaran
+    di seluruh layar utama tiap peran (`a11y.spec.ts` terhadap citra nginx).
+59. **Compose empat layanan** (`db`, `api`, `solver`, `web`), bukan tiga: auto-suggest butuh solver. Hanya `web` membuka
+    port host (8081); API hanya terjangkau lewat proksi `/api/`, jadi `/actuator` dan reset demo tidak terbuka dari
+    luar. Profil `tunnel` (cloudflared) mengarah ke `web`, bukan ke API.
+60. **Citra web menambal paket Alpine saat build** (`apk upgrade`), karena citra dasar nginx membawa satu CVE CRITICAL
+    yang sudah ada perbaikannya; rilis gagal bila Trivy menemukan CRITICAL yang dapat diperbaiki.
+61. **IP klien asli lewat nginx.** nginx memakai `realip` hanya dari jaringan privat (Caddy di host, cloudflared di compose)
+    dan menimpa `X-Forwarded-For`, sehingga compose memasang `ROSTER_SECURITY_TRUSTFORWARDEDHEADERS=true`. Tanpa ini
+    semua pengunjung berbagi satu batas laju login, dan satu orang bisa mengunci login semua orang. Diuji: IP A kena 429
+    setelah 10 percobaan, IP B tidak.
+62. **`/api/v1/admin/` dijawab 404 oleh nginx**, jadi reset data demo tidak dapat dipanggil dari luar (PRD 20). Tidak ada
+    layar yang memakainya; E2E memanggil API langsung.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

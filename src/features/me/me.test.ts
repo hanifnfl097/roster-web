@@ -253,6 +253,8 @@ describe('MyScheduleView swap button (FM3)', () => {
     const wrapper = await mountWith(true, 'PUBLISHED')
     const button = wrapper.find('button[aria-label="Tukar pairing P2702-001"]')
     expect(button.exists()).toBe(true)
+    // Dialog tukar dimuat malas: belum ada di halaman sebelum Tukar ditekan.
+    expect(document.body.textContent).not.toContain('Ajukan tukar jadwal')
     await button.trigger('click')
     await until(() => document.body.textContent?.includes('Ajukan tukar jadwal'))
   })

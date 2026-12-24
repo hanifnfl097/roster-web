@@ -104,6 +104,12 @@ export function wibToUtcIso(date: string, time: string): string {
   return new Date(local.getTime()).toISOString().replace('.000Z', 'Z')
 }
 
+/** Detik terakhir satu tanggal WIB (23:59:59) sebagai instan UTC, untuk batas atas filter rentang. */
+export function endOfDayWibIso(date: string): string {
+  const start = Date.parse(wibToUtcIso(date, '00:00'))
+  return new Date(start + 86_400_000 - 1000).toISOString().replace('.000Z', 'Z')
+}
+
 /** Instan UTC menjadi bagian tanggal dan jam WIB untuk mengisi formulir. */
 export function utcIsoToWibParts(value: DateInput): { date: string; time: string } {
   return { date: fmt(value, 'yyyy-MM-dd'), time: fmt(value, 'HH:mm') }

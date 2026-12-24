@@ -34,6 +34,8 @@ const crew = () => import('@/features/crew')
 const flights = () => import('@/features/flights')
 const reference = () => import('@/features/reference')
 const users = () => import('@/features/users')
+const audit = () => import('@/features/audit')
+const reports = () => import('@/features/reports')
 const periodIdProp = (route: RouteLocationNormalized) => ({
   periodId: String(route.params.periodId),
 })
@@ -162,13 +164,13 @@ const routeTable: RouteRecordRaw[] = [
       {
         path: 'audit',
         name: 'audit',
-        component: Placeholder,
+        component: () => audit().then((m) => m.AuditView),
         meta: { titleKey: 'pages.audit', roles: SA },
       },
       {
         path: 'reports/workload',
         name: 'reports-workload',
-        component: Placeholder,
+        component: () => reports().then((m) => m.WorkloadView),
         meta: { titleKey: 'pages.reportsWorkload', roles: SA },
       },
       {
