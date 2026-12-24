@@ -32,9 +32,9 @@ export const featureFlags: FeatureFlags = {
   users: false,
   audit: false,
   reports: false,
-  mySchedule: false,
+  mySchedule: true,
   myLeave: false,
   mySwaps: false,
-  notifications: false,
+  notifications: true,
   solver: false,
 }

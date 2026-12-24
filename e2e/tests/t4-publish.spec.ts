@@ -1,10 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { apiAs, createSmallPeriod, resetDemoData } from '../support/api'
 import { signIn } from '../support/auth'
 import { fillSlotViaDialog, pairingPanel } from '../support/roster'
 
-// T4 bagian scheduler (PRD frontend 19, ADR 0002 butir 15): periode kecil dari fixture API.
-// Terbit ditolak selama kursi kosong, lalu berhasil setelah semua kursi diisi lewat dialog.
+// T4 (PRD frontend 19, ADR 0002 butir 15): periode kecil dari fixture API. Scheduler: terbit
+// ditolak selama kursi kosong, lalu berhasil setelah semua kursi diisi lewat dialog. Kru ad-1001
+// (kapten di periode itu) sudah membuka /me sebelum terbit, menerima ROSTER_PUBLISHED pada
+// polling berikutnya, membukanya, lalu melihat jadwal dan sisa batas jam.
 let rosterUrl = ''
 
 test.beforeAll(async () => {
@@ -15,10 +17,7 @@ test.beforeAll(async () => {
   await api.dispose()
 })
 
-test('publishing is refused with its reasons, then succeeds once every seat is filled', async ({
-  page,
-}) => {
-  test.setTimeout(120_000)
+async function publishAsScheduler(page: Page): Promise<void> {
   await signIn(page, 'scheduler1')
   await page.goto(rosterUrl)
   await expect(page.getByRole('heading', { level: 1, name: '2027-02' })).toBeVisible()
@@ -36,14 +35,8 @@ test('publishing is refused with its reasons, then succeeds once every seat is f
     .first()
     .click()
 
-  for (const slot of [
-    'Kapten 1',
-    'Kopilot 1',
-    'Purser 1',
-    'Pramugari/a 1',
-    'Pramugari/a 2',
-    'Pramugari/a 3',
-  ])
+  await fillSlotViaDialog(page, 'Kapten 1', 'AD-1001')
+  for (const slot of ['Kopilot 1', 'Purser 1', 'Pramugari/a 1', 'Pramugari/a 2', 'Pramugari/a 3'])
     await fillSlotViaDialog(page, slot)
   await expect(page.getByTestId('stat-slots')).toHaveText('6 dari 6')
   await expect(pairingPanel(page).getByText('Kosong')).toHaveCount(0)
@@ -56,4 +49,45 @@ test('publishing is refused with its reasons, then succeeds once every seat is f
   await expect(page.getByText('2027-02 diterbitkan.')).toBeVisible()
   await expect(page.locator('main').getByText('Terbit', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Terbitkan', exact: true })).toHaveCount(0)
+}
+
+test('the scheduler publishes after fixing; the crew member gets the notification and the schedule', async ({
+  browser,
+}) => {
+  test.setTimeout(180_000)
+  const crew = await (await browser.newContext()).newPage()
+  // Jam palsu yang tetap berjalan: polling 60 detik dapat dimajukan tanpa menunggu.
+  await crew.clock.install()
+  await signIn(crew, 'ad-1001')
+  await expect(crew).toHaveURL(/\/me/)
+  await expect(crew.getByText('Belum ada jadwal terbit')).toBeVisible()
+  const bell = crew.getByTestId('notification-bell')
+  await expect(bell).toHaveAttribute('aria-label', 'Notifikasi')
+
+  const scheduler = await (await browser.newContext()).newPage()
+  await publishAsScheduler(scheduler)
+
+  // Polling berikutnya (60 detik) memunculkan jumlah belum dibaca.
+  await crew.clock.fastForward('01:05')
+  await expect(bell).toHaveAttribute('aria-label', /^Notifikasi, [1-9]\d* belum dibaca$/)
+  await bell.click()
+  const item = crew.getByTestId('bell-item').first()
+  await expect(item).toBeVisible()
+  await item.click()
+
+  await expect(crew).toHaveURL(/\/me\?month=2027-02/)
+  await expect(crew.getByRole('heading', { level: 2, name: /februari 2027/i })).toBeVisible()
+  // Kartu mengikuti daftar dari API (label apa adanya); periksa tiga jendela PRD.
+  const limits = crew.getByTestId('limit-card')
+  for (const label of [
+    'Jam terbang 7 hari',
+    'Jam terbang bulan Februari 2027',
+    'Jam terbang tahun 2027',
+  ])
+    await expect(limits.getByRole('heading', { name: label })).toBeVisible()
+  // Layar lebar membuka tab Kalender; tab Agenda memuat data yang sama.
+  await expect(crew.getByTestId('calendar-cell-2027-02-10')).toContainText('P2702-001')
+  await crew.getByRole('tab', { name: 'Agenda' }).click()
+  await expect(crew.getByTestId('duty-card').filter({ hasText: 'P2702-001' })).toBeVisible()
+  await expect(bell).toHaveAttribute('aria-label', 'Notifikasi')
 })

@@ -2,6 +2,7 @@
   "main": "Navigasi utama",
   "collapse": "Lipat menu",
   "expand": "Buka menu",
+  "openMenu": "Buka menu navigasi",
   "skipToContent": "Lompat ke isi",
   "roster": "Roster",
   "periods": "Periode",

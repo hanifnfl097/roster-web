@@ -37,7 +37,8 @@ describe('menuFor', () => {
       menuFor('SCHEDULER', { ...allOn, leave: false, swaps: false }).map((m) => m.routeName),
     ).not.toContain('leave')
     expect(menuFor(null, allOn)).toEqual([])
-    expect(menuFor('CREW', featureFlags)).toEqual([])
+    // FM2: hanya Jadwal saya yang sudah jadi; cuti dan tukar jadwal menyusul di FM3.
+    expect(menuFor('CREW', featureFlags).map((m) => m.routeName)).toEqual(['me'])
   })
 
   it('never offers user management to the scheduler', () => {

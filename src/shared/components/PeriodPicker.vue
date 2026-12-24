@@ -1,23 +1,16 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import Select from 'primevue/select'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { useApis } from '@/shared/composables/useApis'
-import { queryKeys } from '@/shared/query'
-import { MAX_PAGE_SIZE } from '@/api/types'
+import { usePeriodList } from '@/shared/composables/usePeriodList'
 
 /** Memilih periode dan menulis periodId ke rute yang sedang dibuka (PRD frontend 9). */
-const { periods } = useApis()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
-const query = useQuery({
-  queryKey: queryKeys.periods({ size: MAX_PAGE_SIZE, sort: 'startDate,desc' }),
-  queryFn: () => periods.list({ size: MAX_PAGE_SIZE, sort: 'startDate,desc' }),
-})
+const query = usePeriodList()
 const options = computed(() =>
   (query.data.value?.content ?? []).map((p) => ({ value: p.id, label: p.name })),
 )

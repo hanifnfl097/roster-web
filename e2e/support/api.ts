@@ -138,3 +138,62 @@ export async function createSmallPeriod(api: Api, name: string, month: string) {
   })
   return { period, pairing }
 }
+
+export interface Notification {
+  id: string
+  type: string
+  title: string
+  readAt: string | null
+  payload?: Record<string, unknown>
+}
+
+/**
+ * Periode kecil yang sudah terbit (fixture T5 dan T6): semua kursi diisi lewat API, dengan
+ * `captainNo` sebagai kapten, lalu diterbitkan scheduler.
+ */
+export async function createPublishedPeriod(
+  api: Api,
+  name: string,
+  month: string,
+  captainNo = 'AD-1001',
+) {
+  const { period, pairing } = await createSmallPeriod(api, name, month)
+  const seats: [Position, number][] = [
+    ['CAPTAIN', 1],
+    ['FIRST_OFFICER', 1],
+    ['PURSER', 1],
+    ['FLIGHT_ATTENDANT', 1],
+    ['FLIGHT_ATTENDANT', 2],
+    ['FLIGHT_ATTENDANT', 3],
+  ]
+  for (const [position, slotNo] of seats) {
+    const list = await candidates(api, pairing.id, position)
+    const chosen =
+      position === 'CAPTAIN'
+        ? list.find((c) => c.employeeNo === captainNo)
+        : list.find((c) => c.eligible)
+    if (!chosen?.eligible) throw new Error(`Tidak ada kandidat layak untuk ${position}`)
+    await assign(api, {
+      pairingId: pairing.id,
+      crewMemberId: chosen.crewMemberId,
+      position,
+      slotNo,
+    })
+  }
+  const fresh = await api.get<{ version: number }>(`/api/v1/roster-periods/${period.id}`)
+  await api.post(`/api/v1/roster-periods/${period.id}/publish`, undefined, {
+    'If-Match': `"${fresh.version}"`,
+    'Idempotency-Key': crypto.randomUUID(),
+  })
+  return { period, pairing }
+}
+
+export async function notificationsOf(username: string): Promise<Notification[]> {
+  const api = await apiAs(username)
+  try {
+    const page = await api.get<{ content: Notification[] }>('/api/v1/notifications?size=50')
+    return page.content
+  } finally {
+    await api.dispose()
+  }
+}

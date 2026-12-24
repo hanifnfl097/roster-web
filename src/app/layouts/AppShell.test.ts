@@ -103,4 +103,46 @@ describe('AppShell', () => {
     expect(wrapper.find('.shell').classes()).toContain('collapsed')
     expect(Object.keys(window.localStorage)).toEqual(['roster.ui.sidebarCollapsed'])
   })
+
+  it('shows the notification bell with the unread count for every role', async () => {
+    server.use(
+      http.get(`${API}/api/v1/notifications`, () =>
+        HttpResponse.json({
+          content: [],
+          page: { number: 0, size: 1, totalElements: 3, totalPages: 3 },
+        }),
+      ),
+    )
+    for (const role of ['SCHEDULER', 'ADMIN', 'CREW'] as const) {
+      const { wrapper } = await renderShell(role)
+      const bell = wrapper.find('header.topbar').find('[data-testid="notification-bell"]')
+      await vi.waitFor(() =>
+        expect(bell.attributes('aria-label')).toBe('Notifikasi, 3 belum dibaca'),
+      )
+      wrapper.unmount()
+    }
+    const { wrapper } = await renderShell('CREW', { ...allOn, notifications: false })
+    expect(wrapper.find('header.topbar').find('[data-testid="notification-bell"]').exists()).toBe(
+      false,
+    )
+  })
+
+  it('opens the menu as a drawer on narrow screens', async () => {
+    const { app, wrapper } = await renderShell('CREW')
+    const button = wrapper.find('button[aria-label="Buka menu navigasi"]')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    await button.trigger('click')
+    await flushPromises()
+    const drawer = document.getElementById('mobile-menu')
+    expect(drawer?.getAttribute('aria-label')).toBe('Navigasi utama')
+    expect([...(drawer?.querySelectorAll('a') ?? [])].map((a) => a.textContent?.trim())).toEqual([
+      'Jadwal saya',
+      'Cuti saya',
+      'Tukar jadwal saya',
+    ])
+    // Pindah halaman menutup laci.
+    await app.router.push('/notifications')
+    await flushPromises()
+    await vi.waitFor(() => expect(document.getElementById('mobile-menu')).toBeNull())
+  })
 })

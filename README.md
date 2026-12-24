@@ -6,14 +6,17 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **FM1 (roster)**. Login dan sesi (FM0), lalu daftar periode, roster periode dalam tampilan Daftar
-pairing dan Papan kru, panel pairing, penugasan dengan dry-run aturan, ganti dan hapus, pelanggaran, dan
-terbit, buka kembali, arsipkan. Kru, cuti, tukar jadwal, dan layar lain menyusul di FM2 sampai FM4
+Status: **FM2 (jadwal kru dan notifikasi)**. Login dan sesi (FM0); roster periode, penugasan dengan dry-run
+aturan, pelanggaran, terbit, buka kembali, arsipkan (FM1); jadwal pribadi kru `/me` (Agenda dan Kalender,
+sisa batas jam terbang, unduhan iCal), lonceng dan halaman notifikasi, dan menu laci di ponsel (FM2). Cuti,
+tukar jadwal, auto-suggest, dan layar lain menyusul di FM3 dan FM4
 ([docs/PRD-frontend.md](docs/PRD-frontend.md)).
 
 ![Roster periode 2027-01, tampilan Daftar pairing dengan panel pairing](docs/img/roster-list.png)
 
 ![Roster periode 2027-01, tampilan Papan kru](docs/img/roster-board.png)
+
+<img src="docs/img/me-mobile.png" alt="Jadwal saya di layar ponsel 375 px: sisa batas jam terbang dan agenda" width="320">
 
 ## Stack
 
@@ -91,6 +94,7 @@ docker compose -f e2e/docker-compose.yml down -v
 - Hanya bahasa Indonesia dan tema terang.
 - Auto-suggest (solver) belum ada; seed 2027-01 baru dapat diterbitkan lewat UI setelah FM3.
 - Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
+- Cuti dan tukar jadwal belum ada; notifikasi tentang keduanya hanya ditandai dibaca (ADR 0002 butir 27).
 - Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4.
 
 ## Lisensi

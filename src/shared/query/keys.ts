@@ -18,4 +18,8 @@ export const queryKeys = {
   aircraftTypes: () => ['aircraft-types'] as const,
   airports: () => ['airports'] as const,
   audit: (filters: object = {}) => ['audit', filters] as const,
+  schedule: (range: object) => ['schedule', range] as const,
+  limits: (asOf: string) => ['limits', asOf] as const,
+  notifications: (filters: object = {}) => ['notifications', 'list', filters] as const,
+  unreadCount: () => ['notifications', 'unread-count'] as const,
 } as const

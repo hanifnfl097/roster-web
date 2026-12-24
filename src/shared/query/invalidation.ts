@@ -16,6 +16,7 @@ export const INVALIDATION = {
   ],
   periodStatusChanged: [['roster-periods'], ['period-summary'], ['pairings'], ['notifications']],
   periodCreated: [['roster-periods']],
+  notificationsRead: [['notifications']],
   periodReloaded: [
     ['roster-periods'],
     ['period-summary'],

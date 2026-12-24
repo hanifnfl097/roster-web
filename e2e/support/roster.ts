@@ -23,12 +23,16 @@ export async function pickCandidate(page: Page, employeeNo?: string): Promise<vo
 }
 
 /** Mengisi satu kursi kosong lewat dialog: kandidat layak pertama, dry-run, lalu simpan. */
-export async function fillSlotViaDialog(page: Page, slotLabel: string): Promise<void> {
+export async function fillSlotViaDialog(
+  page: Page,
+  slotLabel: string,
+  employeeNo?: string,
+): Promise<void> {
   await pairingPanel(page)
     .getByRole('button', { name: `Tugaskan kru ke ${slotLabel}` })
     .click()
   const dialog = assignDialog(page)
-  await pickCandidate(page)
+  await pickCandidate(page, employeeNo)
   await expect(dialog.getByText(/^Boleh ditugaskan/)).toBeVisible()
   await dialog.getByRole('button', { name: 'Tugaskan', exact: true }).click()
   await expect(dialog).toBeHidden()

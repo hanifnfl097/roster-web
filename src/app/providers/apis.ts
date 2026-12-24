@@ -8,9 +8,11 @@ import { AuthApiImpl } from '@/api/auth/AuthApiImpl'
 import type { ApiClient } from '@/api/client'
 import { CrewApiImpl } from '@/api/crew/CrewApiImpl'
 import { FlightsApiImpl } from '@/api/flights/FlightsApiImpl'
+import { NotificationsApiImpl } from '@/api/notifications/NotificationsApiImpl'
 import { PairingsApiImpl } from '@/api/pairings/PairingsApiImpl'
 import { PeriodsApiImpl } from '@/api/periods/PeriodsApiImpl'
 import { ReferenceApiImpl } from '@/api/reference/ReferenceApiImpl'
+import { ScheduleApiImpl } from '@/api/schedule/ScheduleApiImpl'
 
 export function createApis(client: ApiClient): Apis {
   return {
@@ -22,5 +24,7 @@ export function createApis(client: ApiClient): Apis {
     crew: new CrewApiImpl(client),
     flights: new FlightsApiImpl(client),
     audit: new AuditApiImpl(client),
+    schedule: new ScheduleApiImpl(client),
+    notifications: new NotificationsApiImpl(client),
   }
 }
