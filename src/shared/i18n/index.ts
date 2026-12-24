@@ -4,6 +4,11 @@ import common from './id/common.json'
 import dialogs from './id/dialogs.json'
 import domain from './id/domain.json'
 import errors from './id/errors.json'
+import users from './id/users.json'
+import reference from './id/reference.json'
+import forms from './id/forms.json'
+import flights from './id/flights.json'
+import crew from './id/crew.json'
 import leave from './id/leave.json'
 import me from './id/me.json'
 import nav from './id/nav.json'
@@ -24,6 +29,11 @@ export const messagesId = {
   dialogs,
   domain,
   errors,
+  users,
+  reference,
+  forms,
+  flights,
+  crew,
   leave,
   me,
   nav,

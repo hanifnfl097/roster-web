@@ -58,6 +58,42 @@ export const INVALIDATION = {
     ['audit'],
     ['solver-runs'],
   ],
+  crewChanged: [['crew'], ['candidates'], ['audit']],
+  crewDetailsChanged: [
+    ['crew-qualifications'],
+    ['crew-credentials'],
+    ['candidates'],
+    ['violations'],
+    ['period-summary'],
+    ['audit'],
+  ],
+  absenceChanged: [
+    ['absences'],
+    ['schedule'],
+    ['candidates'],
+    ['violations'],
+    ['period-summary'],
+    ['audit'],
+  ],
+  flightChanged: [
+    ['flights'],
+    ['pairings'],
+    ['assignments'],
+    ['violations'],
+    ['period-summary'],
+    ['audit'],
+  ],
+  pairingChanged: [
+    ['pairings'],
+    ['flights'],
+    ['assignments'],
+    ['period-summary'],
+    ['violations'],
+    ['candidates'],
+    ['audit'],
+  ],
+  referenceChanged: [['airports'], ['aircraft-types'], ['audit']],
+  userChanged: [['users'], ['audit']],
 } as const satisfies Record<string, readonly (readonly string[])[]>
 
 export type MutationKind = keyof typeof INVALIDATION

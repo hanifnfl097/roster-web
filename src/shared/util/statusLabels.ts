@@ -10,7 +10,8 @@ export interface StatusLabel {
   icon: string
 }
 
-export type StatusKind = 'period' | 'leave' | 'swap' | 'solver' | 'severity'
+export type StatusKind =
+  'period' | 'leave' | 'swap' | 'solver' | 'severity' | 'crew' | 'user' | 'flightUse'
 
 const ICON: Record<Tone, string> = {
   neutral: 'pi pi-circle',
@@ -26,6 +27,19 @@ function label(labelKey: string, tone: Tone, icon: string = ICON[tone]): StatusL
 }
 
 export const STATUS_LABELS: Readonly<Record<StatusKind, Readonly<Record<string, StatusLabel>>>> = {
+  crew: {
+    ACTIVE: label('status.crew.ACTIVE', 'success'),
+    INACTIVE: label('status.crew.INACTIVE', 'muted', 'pi pi-minus-circle'),
+  },
+  flightUse: {
+    ASSIGNED: label('status.flightUse.ASSIGNED', 'info', 'pi pi-link'),
+    FREE: label('status.flightUse.FREE', 'neutral'),
+  },
+  user: {
+    ENABLED: label('status.user.ENABLED', 'success'),
+    DISABLED: label('status.user.DISABLED', 'muted', 'pi pi-ban'),
+    LOCKED: label('status.user.LOCKED', 'warning', 'pi pi-lock'),
+  },
   period: {
     DRAFT: label('status.period.DRAFT', 'neutral', 'pi pi-pencil'),
     PUBLISHED: label('status.period.PUBLISHED', 'success'),

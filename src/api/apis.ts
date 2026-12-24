@@ -7,6 +7,8 @@ import type { NotificationsApi } from './notifications/NotificationsApi'
 import type { PairingsApi } from './pairings/PairingsApi'
 import type { PeriodsApi } from './periods/PeriodsApi'
 import type { ReferenceApi } from './reference/ReferenceApi'
+import type { ReportsApi } from './reports/ReportsApi'
+import type { UsersApi } from './users/UsersApi'
 import type { LeaveApi } from './leave/LeaveApi'
 import type { ScheduleApi } from './schedule/ScheduleApi'
 import type { SolverApi } from './solver/SolverApi'
@@ -27,6 +29,8 @@ export interface Apis {
   leave: LeaveApi
   swaps: SwapsApi
   solver: SolverApi
+  users: UsersApi
+  reports: ReportsApi
 }
 
 export type {
@@ -40,7 +44,9 @@ export type {
   PairingsApi,
   PeriodsApi,
   ReferenceApi,
+  ReportsApi,
   ScheduleApi,
   SolverApi,
   SwapsApi,
+  UsersApi,
 }

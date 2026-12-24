@@ -294,3 +294,45 @@ export async function scheduledPairings(username: string, month: string): Promis
     await api.dispose()
   }
 }
+
+/**
+ * Periode DRAFT dengan penerbangan bebas (tanpa pairing) untuk penyusun pairing di T9: pulang-pergi
+ * CGK-SUB pada tanggal 10 dan satu penerbangan berangkat saja pada tanggal 12.
+ */
+export async function createFreeFlightPeriod(api: Api, name: string, month: string) {
+  const types = await api.get<Page<Named>>('/api/v1/aircraft-types?size=50')
+  const airports = await api.get<Page<Named>>('/api/v1/airports?size=200')
+  const airport = (code: string) => {
+    const found = airports.content.find((a) => a.iataCode === code)
+    if (!found) throw new Error(`Bandara ${code} tidak ada di seed`)
+    return found.id
+  }
+  const a320 = types.content.find((t) => t.code === 'A320')
+  if (!a320) throw new Error('Tipe A320 tidak ada di seed')
+  const period = await api.post<Named>('/api/v1/roster-periods', {
+    name,
+    startDate: `${month}-01`,
+    endDate: `${month}-28`,
+  })
+  const flight = (
+    flightNo: string,
+    from: string,
+    to: string,
+    day: string,
+    dep: string,
+    arr: string,
+  ) =>
+    api.post<Named>('/api/v1/flights', {
+      periodId: period.id,
+      aircraftTypeId: a320.id,
+      flightNo,
+      originId: airport(from),
+      destinationId: airport(to),
+      schedDeparture: `${month}-${day}T${dep}:00Z`,
+      schedArrival: `${month}-${day}T${arr}:00Z`,
+    })
+  await flight('AD951', 'CGK', 'SUB', '10', '01:00', '02:30')
+  await flight('AD952', 'SUB', 'CGK', '10', '03:30', '05:00')
+  await flight('AD953', 'CGK', 'SUB', '12', '01:00', '02:30')
+  return { period }
+}

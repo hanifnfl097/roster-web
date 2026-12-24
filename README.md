@@ -6,11 +6,13 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **FM3 (cuti, tukar jadwal, auto-suggest)**. Login dan sesi (FM0); roster periode, penugasan dengan
+Status: **FM4a (data master)**. Login dan sesi (FM0); roster periode, penugasan dengan
 dry-run aturan, pelanggaran, terbit, buka kembali, arsipkan (FM1); jadwal pribadi kru `/me`, lonceng dan
 halaman notifikasi, menu laci di ponsel (FM2); pengajuan dan persetujuan cuti, tukar jadwal dari kartu duty
 sampai disetujui scheduler, dan auto-suggest (solver) dengan polling, usulan, dan terima semua atau sebagian
-(FM3). Master data, audit, dan compose satu perintah menyusul di FM4
+(FM3); data master: kru dengan lima tab (profil, kualifikasi, kredensial, absensi, jadwal dan batas),
+penerbangan per periode, penyusun pairing (buat, ubah leg, hapus), referensi bandara dan tipe pesawat
+beserta komplemen, dan pengguna (FM4a). Audit, laporan beban kerja, dan compose satu perintah menyusul di FM4b
 ([docs/PRD-frontend.md](docs/PRD-frontend.md)). Butuh backend **v1.1.0** atau lebih baru.
 
 ![Roster periode 2027-01, tampilan Daftar pairing dengan panel pairing](docs/img/roster-list.png)
@@ -60,7 +62,7 @@ cp .env.example .env.local   # opsional; bawaan sudah menunjuk backend lokal
 pnpm dev                     # http://localhost:5173, /api diproksikan ke backend
 ```
 
-Compose satu perintah (frontend + backend + database) menyusul di FM4.
+Compose satu perintah (frontend + backend + database) menyusul di FM4b.
 
 ## Akun demo
 
@@ -86,7 +88,7 @@ pnpm e2e
 docker compose -f e2e/docker-compose.yml down -v
 ```
 
-Skenario T1 sampai T8 dan Demo; Demo menjalankan solver sungguhan, sehingga rangkaian penuh butuh sekitar
+Skenario T1 sampai T9 dan Demo; Demo menjalankan solver sungguhan, sehingga rangkaian penuh butuh sekitar
 6 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan `1.1.0`).
 
 ## Keputusan desain
@@ -98,11 +100,9 @@ Skenario T1 sampai T8 dan Demo; Demo menjalankan solver sungguhan, sehingga rang
 ## Batasan yang diketahui
 
 - Hanya bahasa Indonesia dan tema terang.
-- Pairing yang mustahil diisi (seed `P2701-T7-1`) belum bisa dihapus lewat UI (FM4); skenario Demo
-  menghapusnya lewat API sebelum terbit (ADR 0002 butir 42).
 - Lama berjalan solver adalah perkiraan dari jam peramban (ADR 0002 butir 41).
 - Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
-- Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4.
+- Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4b.
 
 ## Lisensi
 

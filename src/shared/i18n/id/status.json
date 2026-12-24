@@ -1,6 +1,10 @@
 {
   "unknown": "Tidak dikenal",
-  "period": { "DRAFT": "Draf", "PUBLISHED": "Terbit", "ARCHIVED": "Arsip" },
+  "period": {
+    "DRAFT": "Draf",
+    "PUBLISHED": "Terbit",
+    "ARCHIVED": "Arsip"
+  },
   "leave": {
     "PENDING": "Menunggu",
     "APPROVED": "Disetujui",
@@ -24,5 +28,21 @@
     "FAILED": "Gagal",
     "CANCELLED": "Dibatalkan"
   },
-  "severity": { "ERROR": "Galat", "WARNING": "Peringatan" }
+  "severity": {
+    "ERROR": "Galat",
+    "WARNING": "Peringatan"
+  },
+  "crew": {
+    "ACTIVE": "Aktif",
+    "INACTIVE": "Nonaktif"
+  },
+  "user": {
+    "ENABLED": "Aktif",
+    "DISABLED": "Dinonaktifkan",
+    "LOCKED": "Terkunci"
+  },
+  "flightUse": {
+    "ASSIGNED": "Masuk pairing",
+    "FREE": "Bebas"
+  }
 }
