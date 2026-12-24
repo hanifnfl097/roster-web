@@ -24,6 +24,8 @@ const props = withDefaults(
     emptyText?: string
     selectable?: boolean
     rowClass?: (row: T) => string | undefined
+    /** Baris terbuka (kunci dataKey), dipakai bersama slot expansion. */
+    expandedRows?: Record<string, boolean>
   }>(),
   {
     dataKey: 'id',
@@ -36,6 +38,7 @@ const props = withDefaults(
     emptyText: undefined,
     selectable: false,
     rowClass: undefined,
+    expandedRows: undefined,
   },
 )
 const emit = defineEmits<{
@@ -57,7 +60,7 @@ function onSort(event: DataTableSortEvent): void {
 function onRowClick(event: { data: T }): void {
   if (props.selectable) emit('select', event.data)
 }
-defineSlots<{ default(): unknown; empty?(): unknown }>()
+defineSlots<{ default(): unknown; empty?(): unknown; expansion?(props: { data: T }): unknown }>()
 </script>
 
 <template>
@@ -74,6 +77,7 @@ defineSlots<{ default(): unknown; empty?(): unknown }>()
     :total-records="totalRecords ?? value.length"
     :loading="loading"
     :row-class="rowClass"
+    :expanded-rows="expandedRows"
     :row-hover="selectable"
     :table-props="{ 'aria-label': label }"
     size="small"
@@ -84,6 +88,9 @@ defineSlots<{ default(): unknown; empty?(): unknown }>()
     @row-click="onRowClick"
   >
     <slot />
+    <template v-if="$slots.expansion" #expansion="{ data }">
+      <slot name="expansion" :data="data as T" />
+    </template>
     <template #empty>
       <slot name="empty">
         <EmptyState :title="emptyText ?? t('dialogs.tableEmpty')" />

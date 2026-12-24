@@ -1,0 +1,148 @@
+name: release
+
+# PRD frontend 20 dan 22: setiap tag v* diverifikasi ulang, citra web dipindai lalu didorong ke
+# ghcr.io/<owner>/roster-web, kemudian GitHub Release dibuat. Tag v1.2.3 -> :1.2.3, :1.2, :latest.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Verify (contract types, lint, format, types, tests, i18n, contract, build)
+        run: pnpm verify
+      - name: The demo password must not be in the bundle
+        env:
+          DEMO_PASSWORD: ${{ secrets.E2E_DEMO_PASSWORD }}
+        run: |
+          if [ -n "$DEMO_PASSWORD" ] && grep -rqF -- "$DEMO_PASSWORD" dist; then
+            echo "::error::The demo password appears in dist/"
+            exit 1
+          fi
+
+  image:
+    name: Image
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      # arm64 juga, untuk host ARM seperti instans Ampere.
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      # Jalur registri harus huruf kecil; nama pemilik belum tentu.
+      - name: Image name and version
+        id: name
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/roster-web" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          flavor: |
+            latest=true
+
+      # Citra rilis tanpa petunjuk demo (VITE_DEMO_HINTS=false); demo publik membangun sendiri
+      # dengan nilai true (docs/deploy.md).
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: roster-web:scan
+          build-args: |
+            VITE_APP_VERSION=${{ steps.name.outputs.version }}
+          cache-from: type=gha,scope=web
+
+      - name: The demo password must not be in the image bundle
+        env:
+          DEMO_PASSWORD: ${{ secrets.E2E_DEMO_PASSWORD }}
+        run: |
+          id=$(docker create roster-web:scan)
+          docker cp "$id:/usr/share/nginx/html" image-dist
+          docker rm "$id" > /dev/null
+          if [ -n "$DEMO_PASSWORD" ] && grep -rqF -- "$DEMO_PASSWORD" image-dist; then
+            echo "::error::The demo password appears in the image bundle"
+            exit 1
+          fi
+
+      - name: Scan with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: roster-web:scan
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Masukan build dan cache sama dengan citra yang dipindai, jadi lapisan amd64 yang didorong
+      # adalah yang dipindai.
+      - name: Push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VITE_APP_VERSION=${{ steps.name.outputs.version }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  release:
+    name: GitHub Release
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      # gh CLI tersedia di image runner.
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag \
+            contract/openapi.json

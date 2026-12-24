@@ -29,6 +29,7 @@ PRD bagian 4 menetapkan stack tanpa nomor versi. Agent memilih versi stabil terb
 | zod                                       | **3.25.76**       | Bukan 4: `@vee-validate/zod` menuntut `zod ^3.24`                            |
 | date-fns / @date-fns/tz                   | 4.4.0 / 1.5.0     |                                                                              |
 | vue-i18n                                  | 11.5.3            |                                                                              |
+| chart.js                                  | 4.6.3             | FM4b, disetujui; MIT; dimuat malas hanya di laporan lewat PrimeVue Chart     |
 | @vueuse/core                              | 15.1.0            |                                                                              |
 | vitest / @vitest/coverage-v8              | 5.1.2             |                                                                              |
 | @vue/test-utils                           | 2.6.0             |                                                                              |
@@ -53,6 +54,17 @@ perpanjangan tahunan; tanpa key muncul pemberitahuan lisensi). Pemilik proyek me
 MIT: PrimeVue 4.5.5, `@primeuix/themes` 2.0.3, dan primeicons 7.0.0. Seluruh paket Prime di lockfile
 berlisensi MIT. Komponen yang dipakai di FM0 (Button, InputText, Message, Dialog, Skeleton, Toast) punya
 API yang sama di kedua versi.
+
+### Citra Docker (FM4b)
+
+| Citra                               | Tag            | Peran                                                  |
+| ----------------------------------- | -------------- | ------------------------------------------------------ |
+| node                                | 24.14.0-alpine | Tahap build, sama dengan `.nvmrc`                      |
+| nginxinc/nginx-unprivileged         | 1.29-alpine    | Runtime tanpa root (uid 101); `apk upgrade` saat build |
+| postgres                            | 16             | Database compose, sama dengan backend                  |
+| ghcr.io/hanifnfl097/aerodemo-api    | 1.1.0          | `ROSTER_IMAGE_TAG`                                     |
+| ghcr.io/hanifnfl097/aerodemo-solver | 1.1.0          | `ROSTER_IMAGE_TAG`                                     |
+| cloudflare/cloudflared              | 2026.12.2      | Hanya profil `tunnel`                                  |
 
 ## Konsekuensi
 

@@ -3,6 +3,7 @@ import { setClockForTests } from './clock'
 import {
   dayHeaderWib,
   dayOffsetWib,
+  endOfDayWibIso,
   daysUntil,
   eachDayWib,
   endOfMonthWib,
@@ -46,6 +47,7 @@ describe('time (PRD frontend 18)', () => {
     expect(toWibDate('2027-02-01T22:30:00Z')).toBe('2027-02-02')
     expect(utcIsoToWibParts('2027-02-01T22:30:00Z')).toEqual({ date: '2027-02-02', time: '05:30' })
     expect(wibToUtcIso('2027-02-02', '05:30')).toBe('2027-02-01T22:30:00Z')
+    expect(endOfDayWibIso('2027-02-02')).toBe('2027-02-02T16:59:59Z')
   })
 
   it('places 31 Jan 2027 17:30 UTC in February (1 Feb 00:30 WIB)', () => {

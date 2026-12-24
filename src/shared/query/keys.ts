@@ -24,6 +24,8 @@ export const queryKeys = {
   airports: (filters: object = {}) => ['airports', filters] as const,
   users: (filters: object = {}) => ['users', filters] as const,
   audit: (filters: object = {}) => ['audit', filters] as const,
+  auditEvent: (id: string) => ['audit', 'detail', id] as const,
+  workload: (periodId: string) => ['reports', 'workload', periodId] as const,
   schedule: (range: object) => ['schedule', range] as const,
   limits: (asOf: string) => ['limits', asOf] as const,
   notifications: (filters: object = {}) => ['notifications', 'list', filters] as const,

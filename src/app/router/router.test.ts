@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { createMemoryHistory } from 'vue-router'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { useSessionStore } from '@/shared/session'
 import { makeMe } from '@/test/factories'
-import { createAppRouter } from './index'
+import { createAppRouter, preloadRouteComponents } from './index'
 import { routes } from './routes'
 
 function flatten(records = routes): string[] {
@@ -64,5 +64,32 @@ describe('app router', () => {
 
     await router.push('/does/not/exist')
     expect(router.currentRoute.value.name).toBe('unknown')
+  })
+})
+
+describe('preloadRouteComponents', () => {
+  it('calls lazy loaders of the target route and leaves plain components alone', () => {
+    let loads = 0
+    const Plain = { render: () => null }
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/shell',
+          component: Plain,
+          children: [
+            {
+              path: 'lazy',
+              component: () => {
+                loads += 1
+                return Promise.resolve(Plain)
+              },
+            },
+          ],
+        },
+      ],
+    })
+    preloadRouteComponents(router.resolve('/shell/lazy'))
+    expect(loads).toBe(1)
   })
 })
