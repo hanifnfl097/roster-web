@@ -27,6 +27,9 @@ const roster = () => import('@/features/roster')
 const periods = () => import('@/features/periods')
 const me = () => import('@/features/me')
 const notifications = () => import('@/features/notifications')
+const leave = () => import('@/features/leave')
+const swaps = () => import('@/features/swaps')
+const solver = () => import('@/features/solver')
 const periodIdProp = (route: RouteLocationNormalized) => ({
   periodId: String(route.params.periodId),
 })
@@ -86,37 +89,39 @@ const routeTable: RouteRecordRaw[] = [
       {
         path: 'periods/:periodId/solver',
         name: 'period-solver',
-        component: Placeholder,
+        component: () => solver().then((m) => m.SolverView),
+        props: periodIdProp,
         meta: { titleKey: 'pages.periodSolver', roles: S },
       },
       {
         path: 'me',
         name: 'me',
         component: () => me().then((m) => m.MyScheduleView),
+        props: () => ({ swapEnabled: featureFlags.mySwaps }),
         meta: { titleKey: 'pages.me', roles: C },
       },
       {
         path: 'me/leave',
         name: 'me-leave',
-        component: Placeholder,
+        component: () => leave().then((m) => m.MyLeaveView),
         meta: { titleKey: 'pages.meLeave', roles: C },
       },
       {
         path: 'me/swaps',
         name: 'me-swaps',
-        component: Placeholder,
+        component: () => swaps().then((m) => m.MySwapsView),
         meta: { titleKey: 'pages.meSwaps', roles: C },
       },
       {
         path: 'leave',
         name: 'leave',
-        component: Placeholder,
+        component: () => leave().then((m) => m.LeaveInboxView),
         meta: { titleKey: 'pages.leave', roles: S },
       },
       {
         path: 'swaps',
         name: 'swaps',
-        component: Placeholder,
+        component: () => swaps().then((m) => m.SwapsInboxView),
         meta: { titleKey: 'pages.swaps', roles: S },
       },
       {

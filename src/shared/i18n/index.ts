@@ -4,6 +4,7 @@ import common from './id/common.json'
 import dialogs from './id/dialogs.json'
 import domain from './id/domain.json'
 import errors from './id/errors.json'
+import leave from './id/leave.json'
 import me from './id/me.json'
 import nav from './id/nav.json'
 import notifications from './id/notifications.json'
@@ -11,7 +12,9 @@ import pages from './id/pages.json'
 import periods from './id/periods.json'
 import roles from './id/roles.json'
 import rosterUi from './id/rosterUi.json'
+import solver from './id/solver.json'
 import status from './id/status.json'
+import swaps from './id/swaps.json'
 import violations from './id/violations.json'
 
 /** Satu locale `id`; semua kalimat antarmuka ada di berkas pesan (PRD frontend 18). */
@@ -21,6 +24,7 @@ export const messagesId = {
   dialogs,
   domain,
   errors,
+  leave,
   me,
   nav,
   notifications,
@@ -28,7 +32,9 @@ export const messagesId = {
   periods,
   roles,
   rosterUi,
+  solver,
   status,
+  swaps,
   violations,
 }
 

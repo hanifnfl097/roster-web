@@ -159,6 +159,22 @@ export function daysUntil(value: DateInput): number {
   return differenceInCalendarDays(toDate(value), now(), { in: inWib })
 }
 
+/** Jam penuh dari sekarang sampai instan ini (dibulatkan ke bawah); negatif bila sudah lewat. */
+export function hoursUntil(value: DateInput): number {
+  return Math.floor((toDate(value).getTime() - now().getTime()) / 3_600_000)
+}
+
+/** Detik antara dua instan (atau dari start sampai sekarang bila end kosong), minimal 0. */
+export function secondsBetween(start: DateInput, end?: DateInput | null): number {
+  const to = end ? toDate(end).getTime() : now().getTime()
+  return Math.max(0, Math.floor((to - toDate(start).getTime()) / 1000))
+}
+
+/** Apakah instan ini sudah lewat menurut jam klien. */
+export function isPast(value: DateInput): boolean {
+  return toDate(value).getTime() <= now().getTime()
+}
+
 /** Instan sekarang dalam format wire (UTC, Z). */
 export function nowIso(): string {
   return now()

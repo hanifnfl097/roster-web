@@ -6,29 +6,34 @@ import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
-import { computed, ref } from 'vue'
+import { computed, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
+import { SwapRequestDialog, type SwapSource } from '@/features/swaps'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { useNotify } from '@/shared/composables/useNotify'
+import { usePermissions } from '@/shared/composables/usePermissions'
 import { usePeriodList } from '@/shared/composables/usePeriodList'
 import { useSessionStore } from '@/shared/session'
-import { isMonth, isoWeekdayWib, monthRange, todayWib } from '@/shared/util/time'
+import { isMonth, isoWeekdayWib, isPast, monthRange, todayWib } from '@/shared/util/time'
 import AgendaList from '../components/AgendaList.vue'
 import LimitCards from '../components/LimitCards.vue'
 import MonthCalendar from '../components/MonthCalendar.vue'
 import MonthPicker from '../components/MonthPicker.vue'
-import { buildAgenda, buildCalendar } from '../model/buildAgenda'
+import { buildAgenda, buildCalendar, type AgendaDuty } from '../model/buildAgenda'
 import { pickAsOf, pickStartMonth } from '../model/pickStartMonth'
+import { SWAP_ACTION } from '../model/swapAction'
 import { useDownloadCalendar, useMyLimits, useMySchedule } from '../queries/useMeQueries'
 
 /**
  * Jadwal pribadi kru (PRD frontend 14): kapan terbang berikutnya, dan berapa jam terbang yang
- * masih boleh diambil. Bulan (month) dan hari terpilih (date) ada di URL.
+ * masih boleh diambil. Bulan (month) dan hari terpilih (date) ada di URL. Tombol Tukar pada kartu
+ * duty muncul bila fitur tukar jadwal aktif (swapEnabled dari rute, FM3).
  */
+const props = withDefaults(defineProps<{ swapEnabled?: boolean }>(), { swapEnabled: false })
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -81,6 +86,27 @@ const weeks = computed(() =>
 )
 
 const tab = ref<string>(wide.value ? 'calendar' : 'agenda')
+
+const { can } = usePermissions()
+const swapSource = ref<SwapSource | null>(null)
+const swapOpen = ref(false)
+provide(SWAP_ACTION, {
+  canSwap(duty: AgendaDuty): boolean {
+    if (!props.swapEnabled || !can('requestSwap') || !duty.assignmentId) return false
+    const period = periodList.data.value?.content?.find((p) => p.id === duty.periodId)
+    return period?.status === 'PUBLISHED' && !isPast(duty.report)
+  },
+  open(duty: AgendaDuty): void {
+    if (!duty.assignmentId) return
+    swapSource.value = {
+      assignmentId: duty.assignmentId,
+      pairingCode: duty.pairingCode,
+      position: duty.position,
+      report: duty.report,
+    }
+    swapOpen.value = true
+  },
+})
 
 async function downloadIcs(): Promise<void> {
   if (!month.value) return
@@ -158,6 +184,7 @@ async function downloadIcs(): Promise<void> {
         </TabPanels>
       </Tabs>
     </template>
+    <SwapRequestDialog v-if="swapEnabled" v-model:visible="swapOpen" :source="swapSource" />
   </section>
 </template>
 

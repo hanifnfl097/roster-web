@@ -45,9 +45,12 @@ export async function clickBody(name: string | RegExp): Promise<void> {
 }
 
 /** Menunggu sampai kondisi DOM terpenuhi (permintaan MSW dan render Vue bersifat asinkron). */
-export async function until(check: () => unknown): Promise<void> {
-  await vi.waitFor(() => {
-    if (!check()) throw new Error('belum')
-  })
+export async function until(check: () => unknown, timeout = 1000): Promise<void> {
+  await vi.waitFor(
+    () => {
+      if (!check()) throw new Error('belum')
+    },
+    { timeout },
+  )
   await flushPromises()
 }

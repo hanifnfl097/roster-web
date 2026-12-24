@@ -4,6 +4,8 @@ import type { AbsenceResponse, Position, ViolationQuery } from '@/api/types'
 import { useApis } from '@/shared/composables/useApis'
 import { fetchAllPages, queryKeys } from '@/shared/query'
 
+export { useActiveCrew } from '@/shared/composables/useCrewDirectory'
+
 /**
  * Data layar roster (PRD frontend 11): setiap kebutuhan satu kueri ter-cache. Layar hanya
  * menata hasilnya; tidak ada aturan yang dihitung di sini.
@@ -77,16 +79,6 @@ export function usePeriodFlights(periodId: MaybeRefOrGetter<string>) {
     queryKey: computed(() => queryKeys.flights(toValue(periodId))),
     queryFn: () =>
       fetchAllPages((page, size) => flights.list({ periodId: toValue(periodId), page, size })),
-    staleTime: 60_000,
-  })
-}
-
-export function useActiveCrew(enabled: MaybeRefOrGetter<boolean> = true) {
-  const { crew } = useApis()
-  return useQuery({
-    queryKey: queryKeys.crew({ status: 'ACTIVE' }),
-    queryFn: () => fetchAllPages((page, size) => crew.list({ status: 'ACTIVE', page, size })),
-    enabled: computed(() => toValue(enabled)),
     staleTime: 60_000,
   })
 }

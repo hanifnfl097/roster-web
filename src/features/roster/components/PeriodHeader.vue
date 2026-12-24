@@ -3,6 +3,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
 import type { PeriodResponse, PeriodSummary, Violation } from '@/api/types'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
@@ -29,6 +30,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ showErrors: []; recheck: []; showViolations: [] }>()
 const { t } = useI18n()
+const router = useRouter()
 const { can } = usePermissions()
 const notify = useNotify()
 const reload = usePeriodReload()
@@ -47,6 +49,11 @@ const blocking = ref<Violation[]>([])
 const reopenOpen = ref(false)
 const archiveOpen = ref(false)
 const conflictOpen = ref(false)
+
+function openSolver(): void {
+  if (props.period.id)
+    void router.push({ name: 'period-solver', params: { periodId: props.period.id } })
+}
 
 function openPublish(): void {
   publishKey.reset()
@@ -148,6 +155,7 @@ function showInRoster(): void {
           icon="pi pi-bolt"
           severity="secondary"
           outlined
+          @click="openSolver"
         />
         <Button
           v-if="can('publishPeriod') && status === 'DRAFT'"

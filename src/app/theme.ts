@@ -30,12 +30,53 @@ export const RosterPreset = definePreset(Aura, {
   },
   // surface.500 di atas surface.100 hanya 4,3:1; WCAG AA butuh 4,5:1 (axe di T2).
   components: {
+    // Merah Aura (red.500) hanya 3,8:1 di atas putih; tombol bahaya memakai red.700 (axe di T6).
     button: {
-      colorScheme: { light: { outlined: { secondary: { color: '{surface.600}' } } } },
+      colorScheme: {
+        light: {
+          root: {
+            danger: {
+              background: '{red.700}',
+              hoverBackground: '{red.800}',
+              activeBackground: '{red.900}',
+              borderColor: '{red.700}',
+              hoverBorderColor: '{red.800}',
+              activeBorderColor: '{red.900}',
+            },
+          },
+          outlined: {
+            secondary: { color: '{surface.600}' },
+            danger: { color: '{red.700}', borderColor: '{red.300}' },
+          },
+          text: { danger: { color: '{red.700}' } },
+        },
+      },
     },
     togglebutton: {
       colorScheme: {
         light: { root: { color: '{surface.600}' }, icon: { color: '{surface.600}' } },
+      },
+    },
+    // Teks Toast dan Message Aura (warna .600 di atas latar .50) di bawah 4,5:1 untuk hijau dan
+    // kuning (axe di T6 dan Demo); warna teks digelapkan, latar tetap.
+    toast: {
+      colorScheme: {
+        light: {
+          info: { color: '{blue.700}' },
+          success: { color: '{green.800}' },
+          warn: { color: '{yellow.800}' },
+          error: { color: '{red.700}' },
+        },
+      },
+    },
+    message: {
+      colorScheme: {
+        light: {
+          info: { color: '{blue.700}' },
+          success: { color: '{green.800}' },
+          warn: { color: '{yellow.800}' },
+          error: { color: '{red.700}' },
+        },
       },
     },
   },

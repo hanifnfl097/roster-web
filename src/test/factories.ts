@@ -2,10 +2,13 @@ import type {
   AssignmentResponse,
   Candidate,
   CrewMemberResponse,
+  LeaveRequestResponse,
   MeResponse,
   PairingDetail,
   PeriodResponse,
   PeriodSummary,
+  SolverRunResponse,
+  SwapRequestResponse,
   TokenResponse,
   Violation,
 } from '@/api/types'
@@ -202,5 +205,87 @@ export function page<T>(content: T[]) {
   return {
     content,
     page: { number: 0, size: 200, totalElements: content.length, totalPages: 1 },
+  }
+}
+
+// ---- Cuti, tukar jadwal, solver (FM3) ----
+
+export function makeLeave(
+  n: number,
+  overrides: Partial<LeaveRequestResponse> = {},
+): LeaveRequestResponse {
+  return {
+    id: uuid(3000 + n),
+    crewMemberId: uuid(1),
+    type: 'ANNUAL_LEAVE',
+    startDate: '2027-02-10',
+    endDate: '2027-02-12',
+    status: 'PENDING',
+    reason: 'Acara keluarga',
+    conflicts: [],
+    decidedAt: null,
+    decidedBy: null,
+    decisionNote: null,
+    createdAt: '2027-01-20T02:00:00Z',
+    version: 0,
+    ...overrides,
+  }
+}
+
+export function makeSwap(
+  n: number,
+  overrides: Partial<SwapRequestResponse> = {},
+): SwapRequestResponse {
+  return {
+    id: uuid(4000 + n),
+    requesterAssignmentId: uuid(5001),
+    requesterCrewMemberId: uuid(1),
+    targetCrewMemberId: uuid(2),
+    counterAssignmentId: uuid(5002),
+    requester: { crewMemberId: uuid(1), employeeNo: 'AD-1001', fullName: 'Kru 1' },
+    target: { crewMemberId: uuid(2), employeeNo: 'AD-1002', fullName: 'Kru 2' },
+    requesterAssignment: {
+      assignmentId: uuid(5001),
+      pairingId: uuid(9101),
+      pairingCode: 'P2702-001',
+      position: 'CAPTAIN',
+      spanStart: '2027-02-05T00:00:00Z',
+      spanEnd: '2027-02-05T08:00:00Z',
+    },
+    counterAssignment: {
+      assignmentId: uuid(5002),
+      pairingId: uuid(9102),
+      pairingCode: 'P2702-002',
+      position: 'CAPTAIN',
+      spanStart: '2027-02-07T00:00:00Z',
+      spanEnd: '2027-02-07T08:00:00Z',
+    },
+    status: 'PENDING_PEER',
+    reason: null,
+    validationSnapshot: { atRequest: { errors: 0, warnings: 0, violations: [] } },
+    expiresAt: '2027-02-03T00:00:00Z',
+    decidedAt: null,
+    decidedBy: null,
+    decisionNote: null,
+    createdAt: '2027-01-30T02:00:00Z',
+    version: 0,
+    ...overrides,
+  }
+}
+
+export function makeRun(n: number, overrides: Partial<SolverRunResponse> = {}): SolverRunResponse {
+  return {
+    id: uuid(6000 + n),
+    rosterPeriodId: PERIOD_ID,
+    status: 'QUEUED',
+    params: { timeLimitSeconds: 60, lockExisting: true, weights: { fairness: 5 } },
+    stats: undefined,
+    suggestionCount: 0,
+    errorMessage: null,
+    createdAt: '2027-01-10T02:00:00Z',
+    startedAt: null,
+    finishedAt: null,
+    version: 0,
+    ...overrides,
   }
 }

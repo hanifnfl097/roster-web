@@ -22,4 +22,12 @@ export const queryKeys = {
   limits: (asOf: string) => ['limits', asOf] as const,
   notifications: (filters: object = {}) => ['notifications', 'list', filters] as const,
   unreadCount: () => ['notifications', 'unread-count'] as const,
+  leaveRequests: (filters: object = {}) => ['leave-requests', 'list', filters] as const,
+  leaveRequest: (id: string) => ['leave-requests', 'detail', id] as const,
+  swapRequests: (filters: object = {}) => ['swap-requests', 'list', filters] as const,
+  swapRequest: (id: string) => ['swap-requests', 'detail', id] as const,
+  swapOptions: (assignmentId: string) => ['swap-options', assignmentId] as const,
+  solverRuns: (periodId: string) => ['solver-runs', 'history', periodId] as const,
+  solverRun: (id: string) => ['solver-runs', 'detail', id] as const,
+  solverSuggestions: (id: string) => ['solver-runs', 'suggestions', id] as const,
 } as const

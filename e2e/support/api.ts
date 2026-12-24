@@ -9,6 +9,7 @@ import { e2eEnv } from './env'
 export interface Api {
   get<T>(path: string): Promise<T>
   post<T>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T>
+  del(path: string, headers?: Record<string, string>): Promise<void>
   dispose(): Promise<void>
 }
 
@@ -30,6 +31,8 @@ export async function apiAs(username: string, password = e2eEnv.demoPassword()):
     get: async (path) => read(await ctx.get(path, { headers: auth }), `GET ${path}`),
     post: async (path, body, headers = {}) =>
       read(await ctx.post(path, { headers: { ...auth, ...headers }, data: body }), `POST ${path}`),
+    del: async (path, headers = {}) =>
+      read(await ctx.delete(path, { headers: { ...auth, ...headers } }), `DELETE ${path}`),
     dispose: () => ctx.dispose(),
   }
 }
@@ -193,6 +196,100 @@ export async function notificationsOf(username: string): Promise<Notification[]>
   try {
     const page = await api.get<{ content: Notification[] }>('/api/v1/notifications?size=50')
     return page.content
+  } finally {
+    await api.dispose()
+  }
+}
+
+/** Mengisi semua kursi satu pairing lewat API; kapten dipilih dari nomor pegawai. */
+async function fillPairing(api: Api, pairingId: string, captainNo: string): Promise<void> {
+  const seats: [Position, number][] = [
+    ['CAPTAIN', 1],
+    ['FIRST_OFFICER', 1],
+    ['PURSER', 1],
+    ['FLIGHT_ATTENDANT', 1],
+    ['FLIGHT_ATTENDANT', 2],
+    ['FLIGHT_ATTENDANT', 3],
+  ]
+  for (const [position, slotNo] of seats) {
+    const list = await candidates(api, pairingId, position)
+    const chosen =
+      position === 'CAPTAIN'
+        ? list.find((c) => c.employeeNo === captainNo)
+        : list.find((c) => c.eligible)
+    if (!chosen?.eligible) throw new Error(`Tidak ada kandidat layak untuk ${position}`)
+    await assign(api, { pairingId, crewMemberId: chosen.crewMemberId, position, slotNo })
+  }
+}
+
+/**
+ * Periode terbit untuk T7 (tukar jadwal): dua pairing CGK-SUB-CGK pada tanggal 10 dan 12,
+ * kaptennya AD-1001 dan AD-1002. Bulan di masa depan, sehingga keberangkatan lebih dari 48 jam lagi.
+ */
+export async function createSwapPeriod(api: Api, name: string, month: string) {
+  const types = await api.get<Page<Named>>('/api/v1/aircraft-types?size=50')
+  const airports = await api.get<Page<Named>>('/api/v1/airports?size=200')
+  const airport = (code: string) => {
+    const found = airports.content.find((a) => a.iataCode === code)
+    if (!found) throw new Error(`Bandara ${code} tidak ada di seed`)
+    return found.id
+  }
+  const a320 = types.content.find((t) => t.code === 'A320')
+  if (!a320) throw new Error('Tipe A320 tidak ada di seed')
+  const period = await api.post<Named>('/api/v1/roster-periods', {
+    name,
+    startDate: `${month}-01`,
+    endDate: `${month}-28`,
+  })
+  const prefix = `P${month.slice(2, 4)}${month.slice(5, 7)}`
+  const pairings: Named[] = []
+  for (const [index, day] of ['10', '12'].entries()) {
+    const date = `${month}-${day}`
+    const flight = (flightNo: string, from: string, to: string, dep: string, arr: string) =>
+      api.post<Named>('/api/v1/flights', {
+        periodId: period.id,
+        aircraftTypeId: a320.id,
+        flightNo,
+        originId: airport(from),
+        destinationId: airport(to),
+        schedDeparture: `${date}T${dep}:00Z`,
+        schedArrival: `${date}T${arr}:00Z`,
+      })
+    const out = await flight(`AD9${index}1`, 'CGK', 'SUB', '01:00', '02:30')
+    const back = await flight(`AD9${index}2`, 'SUB', 'CGK', '03:30', '05:00')
+    pairings.push(
+      await api.post<Named>('/api/v1/pairings', {
+        periodId: period.id,
+        code: `${prefix}-00${index + 1}`,
+        aircraftTypeId: a320.id,
+        baseAirportId: airport('CGK'),
+        legs: [
+          { legNo: 1, dutyNo: 1, flightId: out.id },
+          { legNo: 2, dutyNo: 1, flightId: back.id },
+        ],
+      }),
+    )
+  }
+  const [first, second] = pairings
+  if (!first || !second) throw new Error('Pairing T7 gagal dibuat')
+  await fillPairing(api, first.id, 'AD-1001')
+  await fillPairing(api, second.id, 'AD-1002')
+  const fresh = await api.get<{ version: number }>(`/api/v1/roster-periods/${period.id}`)
+  await api.post(`/api/v1/roster-periods/${period.id}/publish`, undefined, {
+    'If-Match': `"${fresh.version}"`,
+    'Idempotency-Key': crypto.randomUUID(),
+  })
+  return { period, first, second }
+}
+
+/** Kode pairing jadwal kru pada satu bulan, lewat GET /me/schedule akun kru itu. */
+export async function scheduledPairings(username: string, month: string): Promise<string[]> {
+  const api = await apiAs(username)
+  try {
+    const schedule = await api.get<{ items: { pairingCode: string }[] }>(
+      `/api/v1/me/schedule?from=${month}-01&to=${month}-28`,
+    )
+    return schedule.items.map((i) => i.pairingCode).sort()
   } finally {
     await api.dispose()
   }

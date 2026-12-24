@@ -7,7 +7,10 @@ import type { NotificationsApi } from './notifications/NotificationsApi'
 import type { PairingsApi } from './pairings/PairingsApi'
 import type { PeriodsApi } from './periods/PeriodsApi'
 import type { ReferenceApi } from './reference/ReferenceApi'
+import type { LeaveApi } from './leave/LeaveApi'
 import type { ScheduleApi } from './schedule/ScheduleApi'
+import type { SolverApi } from './solver/SolverApi'
+import type { SwapsApi } from './swaps/SwapsApi'
 
 /** Semua antarmuka XApi yang disediakan lewat useApis(). Bertambah per milestone. */
 export interface Apis {
@@ -21,6 +24,9 @@ export interface Apis {
   audit: AuditApi
   schedule: ScheduleApi
   notifications: NotificationsApi
+  leave: LeaveApi
+  swaps: SwapsApi
+  solver: SolverApi
 }
 
 export type {
@@ -29,9 +35,12 @@ export type {
   AuthApi,
   CrewApi,
   FlightsApi,
+  LeaveApi,
   NotificationsApi,
   PairingsApi,
   PeriodsApi,
   ReferenceApi,
   ScheduleApi,
+  SolverApi,
+  SwapsApi,
 }

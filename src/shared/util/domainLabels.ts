@@ -34,3 +34,15 @@ export const ABSENCE_SHORT_KEYS: Readonly<Record<AbsenceType, string>> = {
   TRAINING: 'domain.absenceShort.TRAINING',
   OTHER: 'domain.absenceShort.OTHER',
 }
+
+/** Kunci label jenis absensi atau cuti; null bila nilai tidak dikenal. */
+export function absenceLabelKey(type: string | null | undefined): string | null {
+  return type && type in ABSENCE_LABEL_KEYS ? ABSENCE_LABEL_KEYS[type as AbsenceType] : null
+}
+
+/** Kunci label posisi; null bila nilai tidak dikenal. */
+export function positionLabelKey(position: string | null | undefined): string | null {
+  return position && position in POSITION_LABEL_KEYS
+    ? POSITION_LABEL_KEYS[position as Position]
+    : null
+}

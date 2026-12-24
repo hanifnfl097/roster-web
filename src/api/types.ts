@@ -92,3 +92,32 @@ export type NotificationResponse = Schemas['NotificationResponse']
 export type NotificationPage = Schemas['PageResponseNotificationResponse']
 export type NotificationQuery = QueryOf<'/api/v1/notifications'>
 export type NotificationType = NonNullable<NotificationResponse['type']>
+
+export type LeaveRequestResponse = Schemas['LeaveRequestResponse']
+export type LeaveRequestCreate = Schemas['LeaveRequestCreate']
+export type LeavePage = Schemas['PageResponseLeaveRequestResponse']
+export type LeaveQuery = QueryOf<'/api/v1/leave-requests'>
+export type LeaveStatus = NonNullable<LeaveRequestResponse['status']>
+export type LeaveType = LeaveRequestCreate['type']
+export type LeaveConflict = Schemas['LeaveConflict']
+
+export type SwapRequestResponse = Schemas['SwapRequestResponse']
+export type SwapRequestCreate = Schemas['SwapRequestCreate']
+export type SwapPage = Schemas['PageResponseSwapRequestResponse']
+export type SwapQuery = QueryOf<'/api/v1/swap-requests'>
+export type SwapStatus = NonNullable<SwapRequestResponse['status']>
+export type SwapParty = Schemas['SwapParty']
+export type SwapAssignmentSummary = Schemas['SwapAssignmentSummary']
+export type SwapOptionsResponse = Schemas['SwapOptionsResponse']
+export type SwapOptionCandidate = Schemas['SwapOptionCandidate']
+export type SwapOptionAssignment = Schemas['SwapOptionAssignment']
+
+export type SolverRunRequest = Schemas['SolverRunRequest']
+export type SolverRunResponse = Schemas['SolverRunResponse']
+export type SolverRunStatus = NonNullable<SolverRunResponse['status']>
+export type SolverStats = Schemas['SolverStats']
+export type SolverSuggestion = Schemas['SolverSuggestion']
+export type SolverSuggestionsResponse = Schemas['SolverSuggestionsResponse']
+export type SolverAcceptRequest = Schemas['SolverAcceptRequest']
+export type SolverAcceptResponse = Schemas['SolverAcceptResponse']
+export type SolverRejectedSuggestion = Schemas['SolverRejectedSuggestion']
