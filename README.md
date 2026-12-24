@@ -6,15 +6,18 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **FM2 (jadwal kru dan notifikasi)**. Login dan sesi (FM0); roster periode, penugasan dengan dry-run
-aturan, pelanggaran, terbit, buka kembali, arsipkan (FM1); jadwal pribadi kru `/me` (Agenda dan Kalender,
-sisa batas jam terbang, unduhan iCal), lonceng dan halaman notifikasi, dan menu laci di ponsel (FM2). Cuti,
-tukar jadwal, auto-suggest, dan layar lain menyusul di FM3 dan FM4
-([docs/PRD-frontend.md](docs/PRD-frontend.md)).
+Status: **FM3 (cuti, tukar jadwal, auto-suggest)**. Login dan sesi (FM0); roster periode, penugasan dengan
+dry-run aturan, pelanggaran, terbit, buka kembali, arsipkan (FM1); jadwal pribadi kru `/me`, lonceng dan
+halaman notifikasi, menu laci di ponsel (FM2); pengajuan dan persetujuan cuti, tukar jadwal dari kartu duty
+sampai disetujui scheduler, dan auto-suggest (solver) dengan polling, usulan, dan terima semua atau sebagian
+(FM3). Master data, audit, dan compose satu perintah menyusul di FM4
+([docs/PRD-frontend.md](docs/PRD-frontend.md)). Butuh backend **v1.1.0** atau lebih baru.
 
 ![Roster periode 2027-01, tampilan Daftar pairing dengan panel pairing](docs/img/roster-list.png)
 
 ![Roster periode 2027-01, tampilan Papan kru](docs/img/roster-board.png)
+
+![Auto-suggest periode 2027-01: run selesai, usulan siap diterima](docs/img/solver.png)
 
 <img src="docs/img/me-mobile.png" alt="Jadwal saya di layar ponsel 375 px: sisa batas jam terbang dan agenda" width="320">
 
@@ -77,11 +80,14 @@ E2E memakai backend terpisah agar data demo di mesin Anda tidak tersentuh:
 
 ```bash
 cp e2e/.env.e2e.example e2e/.env.e2e        # isi nilai acak
-docker compose -f e2e/docker-compose.yml up -d   # API di 127.0.0.1:8095
+docker compose -f e2e/docker-compose.yml up -d   # API di 127.0.0.1:8095, plus solver
 pnpm exec playwright install chromium
 pnpm e2e
 docker compose -f e2e/docker-compose.yml down -v
 ```
+
+Skenario T1 sampai T8 dan Demo; Demo menjalankan solver sungguhan, sehingga rangkaian penuh butuh sekitar
+6 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan `1.1.0`).
 
 ## Keputusan desain
 
@@ -92,9 +98,10 @@ docker compose -f e2e/docker-compose.yml down -v
 ## Batasan yang diketahui
 
 - Hanya bahasa Indonesia dan tema terang.
-- Auto-suggest (solver) belum ada; seed 2027-01 baru dapat diterbitkan lewat UI setelah FM3.
+- Pairing yang mustahil diisi (seed `P2701-T7-1`) belum bisa dihapus lewat UI (FM4); skenario Demo
+  menghapusnya lewat API sebelum terbit (ADR 0002 butir 42).
+- Lama berjalan solver adalah perkiraan dari jam peramban (ADR 0002 butir 41).
 - Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
-- Cuti dan tukar jadwal belum ada; notifikasi tentang keduanya hanya ditandai dibaca (ADR 0002 butir 27).
 - Bundel awal belum dipecah per rute untuk pustaka UI (peringatan ukuran chunk Vite); dirapikan di FM4.
 
 ## Lisensi

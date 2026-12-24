@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
+import { inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DurationText from '@/shared/components/DurationText.vue'
 import TimeText from '@/shared/components/TimeText.vue'
 import { POSITION_LABEL_KEYS } from '@/shared/util/domainLabels'
 import type { AgendaDuty } from '../model/buildAgenda'
+import { SWAP_ACTION } from '../model/swapAction'
 
 /** Kartu satu duty: kode, posisi, lapor dan bebas tugas, rute, leg, lencana waktu (PRD 14). */
 defineProps<{ duty: AgendaDuty }>()
 const { t } = useI18n()
+const swap = inject(SWAP_ACTION, null)
 </script>
 
 <template>
@@ -39,6 +43,17 @@ const { t } = useI18n()
       <span class="badge">{{ t('me.fdp') }} <DurationText :minutes="duty.fdpMinutes" /></span>
       <span class="badge">{{ t('me.flight') }} <DurationText :minutes="duty.flightMinutes" /></span>
     </p>
+    <div v-if="swap?.canSwap(duty)" class="swap">
+      <Button
+        :label="t('me.swap')"
+        :aria-label="t('me.swapPairing', { code: duty.pairingCode })"
+        icon="pi pi-sync"
+        size="small"
+        severity="secondary"
+        outlined
+        @click="swap.open(duty)"
+      />
+    </div>
   </article>
 </template>
 
@@ -124,5 +139,10 @@ const { t } = useI18n()
 
 .muted {
   color: var(--c-text-muted);
+}
+
+.swap {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

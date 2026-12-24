@@ -93,6 +93,47 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     sebagai `jadwal-YYYY-MM.ics`.
 33. **Hari yang dipilih di Kalender disimpan di URL** (`date`) dan menjadi `asOf` kartu batas jam.
 
+## FM3
+
+34. **Kontrak backend v1.1.0.** `contract/` disalin dari tag `v1.1.0` (perubahan aditif):
+    - `ScheduleItem.assignmentId`;
+    - `GET /me/swap-options`;
+    - ringkasan pihak dan penugasan di `SwapRequestResponse`.
+
+    E2E memakai image `1.1.0` serta layanan `solver` di `e2e/docker-compose.yml`.
+
+35. **`SICK` tidak bisa dipilih saat mengajukan cuti.** Backend menolaknya (`sickNotRequestable`); sakit
+    dicatat scheduler sebagai absensi. Pilihan yang tersedia: cuti tahunan, pelatihan, dan lainnya.
+36. **Bentrok cuti ditampilkan dari dua sumber:**
+    - `conflicts[]` pada respons pengajuan dan rincian ditampilkan sebagai peringatan, dan pengajuan tetap
+      tersimpan;
+    - menyetujui cuti yang masih bentrok ditolak backend dengan 422 `LEAVE_CONFLICTS_WITH_ASSIGNMENTS`,
+      yang berisi `violations`, bukan `conflicts[]`, dan ditampilkan apa adanya beserta petunjuk.
+    - Tombol Setujui tetap ada; bila ada bentrok, frontend meminta konfirmasi dulu.
+37. **Menolak tukar jadwal oleh rekan (decline) tanpa alasan**, karena operasinya tidak punya badan
+    permintaan. Alasan hanya diminta scheduler saat menolak.
+38. **Tombol Tukar ada di kartu duty `/me`.** Tombol ini hanya muncul bila semua syarat terpenuhi:
+    - periodenya `PUBLISHED`;
+    - laporan duty belum lewat;
+    - penugasannya punya `assignmentId`.
+
+    Syarat pemberitahuan minimum dibaca dari `minNoticeOk` di `swap-options`; frontend tidak menghitung
+    angkanya sendiri.
+
+39. **Usulan solver dipaging di klien (20 per halaman)**, karena `GET /solver-runs/{id}/suggestions`
+    tidak berpaging. Pilihan bertahan antarhalaman.
+40. **Pelanggaran per usulan dicocokkan di klien** dari `violations` respons usulan, dengan dua aturan:
+    - pelanggaran dipasangkan ke usulan bila kru sama dan pairing beririsan;
+    - pelanggaran tanpa kru dipasangkan lewat `pairingIds`.
+41. **Lama berjalan solver adalah perkiraan dari jam klien** (label "perkiraan"), karena klien API tidak
+    membuka header `Date`. Polling berjalan tiap 2 detik, melambat menjadi 5 detik setelah 5 menit tanpa
+    perubahan, berhenti di status akhir, dan berhenti selama tab tersembunyi.
+42. **Skenario Demo menghapus `P2701-T7-1` lewat fixture API** (`DELETE /pairings/{id}`) setelah solver,
+    karena pairing itu mustahil diisi; hapus pairing di UI baru ada di FM4. Batas waktu solver di Demo 120
+    detik; tes menunggu hasilnya sampai 3 menit. Batas job E2E di CI naik menjadi 30 menit.
+43. **Kontras warna tema:** teks Toast dan Message memakai warna `.700`/`.800`, dan tombol bahaya memakai
+    `red.700`. Warna bawaan Aura di bawah 4,5:1, temuan axe di T6.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

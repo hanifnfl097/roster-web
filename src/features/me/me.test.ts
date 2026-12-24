@@ -228,3 +228,40 @@ describe('LimitCards', () => {
     expect(wrapper.html()).toMatch(/warn/)
   })
 })
+
+describe('MyScheduleView swap button (FM3)', () => {
+  const withAssignment: ScheduleResponse = {
+    ...scheduleFeb,
+    items: (scheduleFeb.items ?? []).map((item) => ({ ...item, assignmentId: uuid(5001) })),
+  }
+
+  async function mountWith(swapEnabled: boolean, periodStatus: 'PUBLISHED' | 'ARCHIVED') {
+    serve({ schedule: withAssignment, periods: [{ ...feb, status: periodStatus }] })
+    const app = await signedInApp('CREW', { crewMemberId: CREW_ID })
+    await app.router.push('/me?month=2027-02')
+    const wrapper = mountWithApp(MyScheduleView, app, { props: { swapEnabled } })
+    await until(() => wrapper.text().includes('P2702-001'))
+    return wrapper
+  }
+
+  it('offers Tukar on future duties of a published period', async () => {
+    server.use(
+      http.get(`${API}/api/v1/me/swap-options`, () =>
+        HttpResponse.json({ minNoticeOk: true, candidates: [] }),
+      ),
+    )
+    const wrapper = await mountWith(true, 'PUBLISHED')
+    const button = wrapper.find('button[aria-label="Tukar pairing P2702-001"]')
+    expect(button.exists()).toBe(true)
+    await button.trigger('click')
+    await until(() => document.body.textContent?.includes('Ajukan tukar jadwal'))
+  })
+
+  it('hides Tukar when the feature is off or the period is archived', async () => {
+    const off = await mountWith(false, 'PUBLISHED')
+    expect(off.find('button[aria-label="Tukar pairing P2702-001"]').exists()).toBe(false)
+    off.unmount()
+    const archived = await mountWith(true, 'ARCHIVED')
+    expect(archived.find('button[aria-label="Tukar pairing P2702-001"]').exists()).toBe(false)
+  })
+})

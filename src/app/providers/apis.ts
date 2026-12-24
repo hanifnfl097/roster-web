@@ -8,11 +8,14 @@ import { AuthApiImpl } from '@/api/auth/AuthApiImpl'
 import type { ApiClient } from '@/api/client'
 import { CrewApiImpl } from '@/api/crew/CrewApiImpl'
 import { FlightsApiImpl } from '@/api/flights/FlightsApiImpl'
+import { LeaveApiImpl } from '@/api/leave/LeaveApiImpl'
 import { NotificationsApiImpl } from '@/api/notifications/NotificationsApiImpl'
 import { PairingsApiImpl } from '@/api/pairings/PairingsApiImpl'
 import { PeriodsApiImpl } from '@/api/periods/PeriodsApiImpl'
 import { ReferenceApiImpl } from '@/api/reference/ReferenceApiImpl'
 import { ScheduleApiImpl } from '@/api/schedule/ScheduleApiImpl'
+import { SolverApiImpl } from '@/api/solver/SolverApiImpl'
+import { SwapsApiImpl } from '@/api/swaps/SwapsApiImpl'
 
 export function createApis(client: ApiClient): Apis {
   return {
@@ -26,5 +29,8 @@ export function createApis(client: ApiClient): Apis {
     audit: new AuditApiImpl(client),
     schedule: new ScheduleApiImpl(client),
     notifications: new NotificationsApiImpl(client),
+    leave: new LeaveApiImpl(client),
+    swaps: new SwapsApiImpl(client),
+    solver: new SolverApiImpl(client),
   }
 }

@@ -73,3 +73,9 @@ export const ROLE_LABEL_KEYS: Readonly<Record<Role, string>> = {
   SCHEDULER: 'roles.SCHEDULER',
   CREW: 'roles.CREW',
 }
+
+/** Pengguna yang sedang masuk, untuk izin yang bergantung pada kepemilikan (cuti, tukar jadwal). */
+export interface Actor {
+  role: Role | null
+  crewMemberId: string | null
+}

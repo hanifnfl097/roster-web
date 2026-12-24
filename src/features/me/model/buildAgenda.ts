@@ -9,6 +9,9 @@ import { dayOffsetWib, eachDayWib, toWibDate } from '@/shared/util/time'
 
 export interface AgendaDuty {
   key: string
+  /** Penugasan kru pada pairing ini (kontrak v1.1.0); kosong bila backend lama. */
+  assignmentId: string | null
+  periodId: string | null
   pairingId: string
   pairingCode: string
   position: Position | null
@@ -81,6 +84,8 @@ export function buildAgenda(schedule: ScheduleResponse): AgendaDay[] {
       )
       dayOf(toWibDate(duty.report)).duties.push({
         key: `${item.pairingId ?? item.pairingCode}-${duty.dutyNo ?? 0}`,
+        assignmentId: item.assignmentId ?? null,
+        periodId: item.periodId ?? null,
         pairingId: item.pairingId ?? '',
         pairingCode: item.pairingCode ?? '',
         position: item.position ?? null,

@@ -764,6 +764,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/swap-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pilihan tukar jadwal untuk satu penugasan sendiri
+         * @description Rekan aktif berposisi sama beserta penugasan mereka di periode yang sama yang berangkat paling cepat roster.swap.min-notice lagi. Hanya penugasan sendiri (lainnya 404) pada periode PUBLISHED (selainnya 409 PERIOD_NOT_EDITABLE). Tidak menjalankan aturan; POST /swap-requests yang memutuskan.
+         */
+        get: operations["options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2531,6 +2551,11 @@ export interface components {
             report?: string;
         };
         ScheduleItem: {
+            /**
+             * Format: uuid
+             * @description Penugasan kru ini; dipakai sebagai requesterAssignmentId tukar jadwal
+             */
+            assignmentId?: string;
             duties?: components["schemas"]["ScheduleDuty"][];
             /** @example P2701-014 */
             pairingCode?: string;
@@ -2726,6 +2751,65 @@ export interface components {
             /** @example Disetujui */
             note?: string;
         };
+        SwapAssignmentSummary: {
+            /** Format: uuid */
+            assignmentId?: string;
+            /** @example P2701-014 */
+            pairingCode?: string;
+            /** Format: uuid */
+            pairingId?: string;
+            /**
+             * @example CAPTAIN
+             * @enum {string}
+             */
+            position?: "CAPTAIN" | "FIRST_OFFICER" | "PURSER" | "FLIGHT_ATTENDANT";
+            /** Format: date-time */
+            spanEnd?: string;
+            /** Format: date-time */
+            spanStart?: string;
+        };
+        SwapOptionAssignment: {
+            /** Format: uuid */
+            assignmentId?: string;
+            /** @example P2701-014 */
+            pairingCode?: string;
+            /** Format: uuid */
+            pairingId?: string;
+            /** Format: date-time */
+            spanEnd?: string;
+            /** Format: date-time */
+            spanStart?: string;
+        };
+        SwapOptionCandidate: {
+            /** @description Penugasan rekan yang boleh diambil sebagai gantinya (opsional) */
+            assignments?: components["schemas"]["SwapOptionAssignment"][];
+            /** Format: uuid */
+            crewMemberId?: string;
+            /** @example AD-1001 */
+            employeeNo?: string;
+            /** @example Fitri Nasution */
+            fullName?: string;
+        };
+        SwapOptionsResponse: {
+            /** Format: uuid */
+            assignmentId?: string;
+            candidates?: components["schemas"]["SwapOptionCandidate"][];
+            /** @description Keberangkatan pertama penugasan ini paling cepat roster.swap.min-notice lagi */
+            minNoticeOk?: boolean;
+            /**
+             * @example CAPTAIN
+             * @enum {string}
+             */
+            position?: "CAPTAIN" | "FIRST_OFFICER" | "PURSER" | "FLIGHT_ATTENDANT";
+        };
+        SwapParty: {
+            /** Format: uuid */
+            crewMemberId?: string;
+            /** @example AD-1003 */
+            employeeNo?: string;
+            /** @example Rina Kusuma */
+            fullName?: string;
+        };
         SwapRejectRequest: {
             /** @example Kru target sudah mendekati batas jam terbang */
             note: string;
@@ -2750,6 +2834,8 @@ export interface components {
             targetCrewMemberId: string;
         };
         SwapRequestResponse: {
+            /** @description Penugasan target yang diambil pemohon (v1.1.0) */
+            counterAssignment?: components["schemas"]["SwapAssignmentSummary"];
             /** Format: uuid */
             counterAssignmentId?: string | null;
             /** Format: date-time */
@@ -2764,6 +2850,10 @@ export interface components {
             /** Format: uuid */
             id?: string;
             reason?: string | null;
+            /** @description Pemohon (v1.1.0) */
+            requester?: components["schemas"]["SwapParty"];
+            /** @description Penugasan yang dilepas pemohon (v1.1.0) */
+            requesterAssignment?: components["schemas"]["SwapAssignmentSummary"];
             /** Format: uuid */
             requesterAssignmentId?: string;
             /** Format: uuid */
@@ -2773,6 +2863,8 @@ export interface components {
              * @enum {string}
              */
             status?: "PENDING_PEER" | "PENDING_SCHEDULER" | "APPROVED" | "REJECTED" | "CANCELLED" | "EXPIRED";
+            /** @description Kru target (v1.1.0) */
+            target?: components["schemas"]["SwapParty"];
             /** Format: uuid */
             targetCrewMemberId?: string;
             validationSnapshot?: components["schemas"]["JsonNode"];
@@ -6971,6 +7063,91 @@ export interface operations {
             };
             /** @description NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description INTERNAL_ERROR */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    options: {
+        parameters: {
+            query: {
+                assignmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapOptionsResponse"];
+                };
+            };
+            /** @description VALIDATION_FAILED, MALFORMED_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description PERIOD_NOT_EDITABLE */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

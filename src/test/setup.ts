@@ -6,7 +6,13 @@ import { server } from './msw/server'
 beforeAll(async () => {
   // Fitur yang dimuat malas oleh router ditransformasi sekali di sini, supaya navigasi di tes
   // tidak melebihi batas tunggu vi.waitFor saat pertama kali memuat modulnya.
-  await Promise.all([import('@/features/roster'), import('@/features/periods')])
+  await Promise.all([
+    import('@/features/roster'),
+    import('@/features/periods'),
+    import('@/features/leave'),
+    import('@/features/swaps'),
+    import('@/features/solver'),
+  ])
   // Tes tidak boleh memanggil jaringan sungguhan (PRD frontend 19).
   server.listen({ onUnhandledFrame: 'error' })
   // jsdom tidak mengimplementasikan scrollTo; Vue Router memanggilnya saat berpindah rute.
