@@ -1,5 +1,18 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.1.0** (25 Desember 2026, butuh backend v1.2.0). Ada dua tambahan:
+>
+> - Dialog Ganti memakai `candidates?slotNo=` dan menampilkan kelayakan kandidat pengganti (ADR 0002 butir 63).
+> - Log audit punya pilihan urutan "Terbaru dulu" atau "Terlama dulu" (butir 64).
+>
+> Kontrak disalin dari backend tag v1.2.0, dan bawaan `ROSTER_IMAGE_TAG` menjadi `1.2.0`. Hasil verifikasinya:
+>
+> - `pnpm verify` hijau: 58 berkas tes, 380 tes, i18n 900 kunci, kontrak 86 dari 87 operasi.
+> - `pnpm e2e` terhadap backend 1.2.0: 34 lulus, 3 dilewati (`perf`).
+>
+> E2E T8 menemukan satu kasus. Di tab basi, backend menawarkan penghuni lama sebagai kandidat. Dialog kini menyaring
+> penghuni slot menurut datanya sendiri. Laporan di bawah adalah laporan v1.0.0.
+
 Daftar rilis PRD frontend 22, dijalankan pada FM4b (24 Desember 2026) terhadap backend v1.1.0. Setiap butir
 memuat bukti: perintah, tes, atau berkas. Penyimpangan dari PRD ada di
 [ADR 0002](adr/0002-prd-adjustments.md); versi di [ADR 0001](adr/0001-versions.md).

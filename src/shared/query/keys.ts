@@ -10,7 +10,8 @@ export const queryKeys = {
     ['violations', periodId, filters] as const,
   pairings: (periodId: string, filters: object = {}) => ['pairings', periodId, filters] as const,
   pairing: (id: string) => ['pairings', 'detail', id] as const,
-  candidates: (pairingId: string, position: string) => ['candidates', pairingId, position] as const,
+  candidates: (pairingId: string, position: string, slotNo?: number) =>
+    ['candidates', pairingId, position, slotNo ?? null] as const,
   assignments: (periodId: string) => ['assignments', periodId] as const,
   crew: (filters: object = {}) => ['crew', 'list', filters] as const,
   crewMember: (id: string) => ['crew', 'detail', id] as const,

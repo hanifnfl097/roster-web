@@ -84,26 +84,6 @@ export function usePeriodFlights(periodId: MaybeRefOrGetter<string>) {
   })
 }
 
-/**
- * Kru aktif berposisi tertentu. Dipakai dialog Ganti bila posisi sudah penuh: kontrak candidates
- * mengembalikan daftar kosong untuk posisi penuh (ADR 0002 butir 21).
- */
-export function useCrewByPosition(
-  position: MaybeRefOrGetter<Position>,
-  enabled: MaybeRefOrGetter<boolean>,
-) {
-  const { crew } = useApis()
-  return useQuery({
-    queryKey: computed(() => queryKeys.crew({ status: 'ACTIVE', position: toValue(position) })),
-    queryFn: () =>
-      fetchAllPages((page, size) =>
-        crew.list({ status: 'ACTIVE', position: toValue(position), page, size }),
-      ),
-    enabled: computed(() => toValue(enabled)),
-    staleTime: 60_000,
-  })
-}
-
 export function usePairingDetail(pairingId: MaybeRefOrGetter<string | null>) {
   const { pairings } = useApis()
   return useQuery({
@@ -116,12 +96,15 @@ export function usePairingDetail(pairingId: MaybeRefOrGetter<string | null>) {
 export function useCandidates(
   pairingId: MaybeRefOrGetter<string>,
   position: MaybeRefOrGetter<Position>,
+  slotNo: MaybeRefOrGetter<number | undefined>,
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const { pairings } = useApis()
   return useQuery({
-    queryKey: computed(() => queryKeys.candidates(toValue(pairingId), toValue(position))),
-    queryFn: () => pairings.candidates(toValue(pairingId), toValue(position)),
+    queryKey: computed(() =>
+      queryKeys.candidates(toValue(pairingId), toValue(position), toValue(slotNo)),
+    ),
+    queryFn: () => pairings.candidates(toValue(pairingId), toValue(position), toValue(slotNo)),
     enabled: computed(() => toValue(enabled)),
     staleTime: 0,
   })

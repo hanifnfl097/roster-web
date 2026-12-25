@@ -66,6 +66,20 @@ describe('AuditView', () => {
     expect(link.text()).toBe('Kru')
   })
 
+  it('sorts oldest first from the URL and ignores an unknown order', async () => {
+    const queries = serve()
+    const app = await signedInApp('SCHEDULER')
+    await app.router.push('/audit?order=oldest')
+    mountWithApp(AuditView, app)
+    await until(() => queries.length > 0)
+    expect(queries.at(-1)?.get('sort')).toBe('occurredAt,asc')
+    expect(bodyText()).toContain('Terlama dulu')
+
+    await app.router.push('/audit?order=sideways')
+    await until(() => queries.at(-1)?.has('sort') === false)
+    expect(bodyText()).toContain('Terbaru dulu')
+  })
+
   it('opens a row to show before and after with the changed keys marked', async () => {
     serve()
     const app = await signedInApp('ADMIN')

@@ -7,10 +7,8 @@ import { bodyButton, clickBody, signedInApp, until } from '@/test/dom'
 import {
   makeAssignment,
   makeCandidate,
-  makeCrew,
   makePairingDetail,
   makeViolation,
-  page,
   PAIRING_ID,
   uuid,
 } from '@/test/factories'
@@ -138,6 +136,20 @@ describe('AssignDialog (assign)', () => {
     expect(created[0]?.body.changeReason).toBe('Kru pengganti karena sakit')
   })
 
+  it('asks candidates for the slot of the dialog', async () => {
+    candidatesAndValidation()
+    const asked: URLSearchParams[] = []
+    server.use(
+      http.get(`${API}/api/v1/pairings/${PAIRING_ID}/candidates`, ({ request }) => {
+        asked.push(new URL(request.url).searchParams)
+        return HttpResponse.json([okCrew, badCrew])
+      }),
+    )
+    await mountDialog()
+    expect(asked.at(-1)?.get('position')).toBe('CAPTAIN')
+    expect(asked.at(-1)?.get('slotNo')).toBe('1')
+  })
+
   it('replaces the dry-run result with the server rejection on 422', async () => {
     candidatesAndValidation()
     server.use(
@@ -206,16 +218,16 @@ describe('Replace from the pairing panel', () => {
     expect(puts[1]).toEqual({ ifMatch: '"5"', crewMemberId: uuid(2) })
   })
 
-  it('falls back to active crew of the position when the position is full', async () => {
+  it('asks candidates for the occupied slot and blocks an ineligible replacement', async () => {
+    const asked: URLSearchParams[] = []
     server.use(
       http.get(`${API}/api/v1/pairings/${PAIRING_ID}`, () =>
         HttpResponse.json(makePairingDetail()),
       ),
-      http.get(`${API}/api/v1/pairings/${PAIRING_ID}/candidates`, () => HttpResponse.json([])),
-      http.get(`${API}/api/v1/crew-members`, ({ request }) => {
-        expect(new URL(request.url).searchParams.get('position')).toBe('CAPTAIN')
-        // Kru 1 sudah di pairing ini dan tidak ditawarkan lagi.
-        return HttpResponse.json(page([makeCrew(1), makeCrew(7)]))
+      http.get(`${API}/api/v1/pairings/${PAIRING_ID}/candidates`, ({ request }) => {
+        asked.push(new URL(request.url).searchParams)
+        // Kru 1 adalah penghuni menurut panel; muncul lagi bila data panel basi dan disembunyikan.
+        return HttpResponse.json([makeCandidate(1), makeCandidate(2), badCrew])
       }),
     )
     const app = await signedInApp('SCHEDULER')
@@ -224,9 +236,21 @@ describe('Replace from the pairing panel', () => {
     })
     await until(() => bodyButton('Ganti Kru 1 di Kapten 1'))
     await clickBody('Ganti Kru 1 di Kapten 1')
-    await until(() => document.body.textContent?.includes('AD-1007'))
-    expect(document.body.textContent).toContain('Posisi ini sudah penuh')
-    const rows = document.body.querySelectorAll('[data-testid="candidate-table"] tbody tr')
-    expect(rows).toHaveLength(1)
+    await until(() => document.body.textContent?.includes('AD-1003'))
+    expect(asked.at(-1)?.get('position')).toBe('CAPTAIN')
+    expect(asked.at(-1)?.get('slotNo')).toBe('1')
+    expect(rowOf('AD-1003').textContent).toContain('Tidak layak')
+    expect(rowOf('AD-1003').textContent).toContain('Jam terbang 7 hari melewati batas.')
+    expect(rowOf('AD-1002').textContent).toContain('Layak')
+    expect(document.body.querySelectorAll('[data-testid="candidate-table"] tbody tr')).toHaveLength(
+      2,
+    )
+    expect(() => rowOf('AD-1001')).toThrow()
+
+    rowOf('AD-1003').click()
+    await flushPromises()
+    expect(bodyButton('Ganti')?.disabled).toBe(true)
+    rowOf('AD-1002').click()
+    await until(() => bodyButton('Ganti')?.disabled === false)
   })
 })

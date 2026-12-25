@@ -9,6 +9,9 @@
   "actor": "Pelaku",
   "from": "Dari tanggal",
   "to": "Sampai tanggal",
+  "order": "Urutan",
+  "newest": "Terbaru dulu",
+  "oldest": "Terlama dulu",
   "tableLabel": "Log audit",
   "time": "Waktu (WIB)",
   "action": {

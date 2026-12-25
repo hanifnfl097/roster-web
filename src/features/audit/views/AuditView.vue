@@ -41,6 +41,8 @@ const action = filters.param('action', { fallback: ALL, allowed: [ALL, ...AUDIT_
 const actor = filters.param('actor')
 const from = filters.param('from', { pattern: DATE })
 const to = filters.param('to', { pattern: DATE })
+const ORDERS = ['newest', 'oldest'] as const
+const order = filters.param('order', { fallback: 'newest', allowed: ORDERS })
 
 const actorInput = ref(actor.value)
 let actorTimer: ReturnType<typeof setTimeout> | undefined
@@ -56,7 +58,9 @@ const query = computed<AuditQuery>(() => ({
   ...dateRangeToInstants(from.value, to.value),
   page: filters.page.value,
   size: PAGE_SIZE,
-  // Tanpa sort: backend selalu mengurutkan terbaru dulu dan menolak parameter sort (400).
+  // Backend v1.2.0 hanya menerima occurredAt (ADR 0002 butir 64). Bawaannya terbaru dulu, jadi
+  // sort hanya dikirim untuk urutan terlama dulu.
+  sort: order.value === 'oldest' ? 'occurredAt,asc' : undefined,
 }))
 const list = useAuditList(query)
 const rows = computed(() => list.data.value?.content ?? [])
@@ -71,6 +75,11 @@ const periodOptions = computed(() => [
 const actionOptions = computed(() => [
   { value: ALL, label: t('audit.allActions') },
   ...AUDIT_ACTIONS.map((value) => ({ value, label: t(AUDIT_ACTION_LABEL_KEYS[value]) })),
+])
+
+const orderOptions = computed(() => [
+  { value: 'newest', label: t('audit.newest') },
+  { value: 'oldest', label: t('audit.oldest') },
 ])
 
 const expanded = ref<Record<string, boolean>>({})
@@ -127,6 +136,14 @@ function label(key: string | null, fallback: string | undefined): string {
         <label for="audit-to">{{ t('audit.to') }}</label>
         <InputText id="audit-to" v-model="to" type="date" />
       </span>
+      <Select
+        v-model="order"
+        input-id="audit-order"
+        :aria-label="t('audit.order')"
+        :options="orderOptions"
+        option-label="label"
+        option-value="value"
+      />
     </div>
     <PagedTable
       :value="rows"

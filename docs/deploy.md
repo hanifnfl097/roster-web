@@ -23,7 +23,7 @@ Isi setiap nilai `replace` di `.env` dengan nilai acak, misalnya `openssl rand -
 | `ROSTER_JWT_SECRET`                       | Minimal 32 byte acak                                                                    |
 | `ROSTER_DEMO_PASSWORD`                    | Kata sandi semua akun demo; bagikan hanya kepada orang yang diundang                    |
 | `ROSTER_SECURITY_TRUSTFORWARDEDHEADERS`   | Biarkan `true`: nginx di `web` menimpa `X-Forwarded-For` dengan IP klien asli           |
-| `ROSTER_IMAGE_TAG`                        | Versi backend, bawaan `1.1.0`                                                           |
+| `ROSTER_IMAGE_TAG`                        | Versi backend, bawaan `1.2.0`                                                           |
 | `WEB_IMAGE_TAG`                           | `local` untuk build sendiri, atau versi rilis (mis. `1.0.0`) untuk citra GHCR           |
 | `WEB_HOST_PORT`                           | Port host web, bawaan `8081`. Di VPS: `127.0.0.1:8081` agar hanya Caddy yang menjangkau |
 | `VITE_DEMO_HINTS`                         | `true` untuk demo publik (tombol pengisi nama pengguna di halaman masuk)                |
@@ -80,7 +80,7 @@ Untuk layanan yang menjalankan citra Docker dan menyediakan PostgreSQL terkelola
 | Layanan PaaS    | Citra                                                | Lingkungan                                                                                                    |
 | --------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Database        | PostgreSQL 16 terkelola                              | Catat URL JDBC, pengguna, dan kata sandinya                                                                   |
-| API (privat)    | `ghcr.io/hanifnfl097/aerodemo-api:1.1.0`             | Variabel `ROSTER_*` dari `.env.compose.example`, `SPRING_PROFILES_ACTIVE=demo`, `ROSTER_DB_URL` dari database |
+| API (privat)    | `ghcr.io/hanifnfl097/aerodemo-api:1.2.0`             | Variabel `ROSTER_*` dari `.env.compose.example`, `SPRING_PROFILES_ACTIVE=demo`, `ROSTER_DB_URL` dari database |
 | Solver (privat) | `ghcr.io/hanifnfl097/aerodemo-solver:1.1.0`          | Sama dengan API                                                                                               |
 | Web (publik)    | Citra yang Anda bangun dengan `VITE_DEMO_HINTS=true` | `API_UPSTREAM=<host-privat-api>:8080`                                                                         |
 

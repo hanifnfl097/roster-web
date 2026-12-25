@@ -62,7 +62,8 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     `GET /pairings/{id}/candidates` mengembalikan daftar kosong untuk posisi penuh, yang selalu terjadi saat
     mengganti kru di pairing penuh. Dialog lalu memakai `GET /crew-members?status=ACTIVE&position=`,
     tanpa kru yang sudah ada di pairing dan tanpa petunjuk kelayakan; keputusan akhir dari respons
-    `PUT /assignments/{id}` (422 menampilkan `violations`). Lihat CONTRACT_QUESTIONS butir 5.
+    `PUT /assignments/{id}` (422 menampilkan `violations`). Lihat CONTRACT_QUESTIONS butir 5. _Digantikan butir 63
+    sejak v1.1.0._
 22. **Tema menggelapkan dua warna redup Aura** (`button.outlined.secondary`, `togglebutton`) dari
     `surface.500` ke `surface.600`, karena kontrasnya 4,3:1 di atas latar abu muda dan axe menolaknya.
 23. **Vite `optimizeDeps.entries` memuat `src/features/*/index.ts`.** Fitur dimuat malas oleh router;
@@ -150,6 +151,7 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
 
 49. **Daftar audit tanpa `sort`.** Backend selalu mengurutkan terbaru dulu dan menolak setiap `sort` dengan 400,
     walau kontrak mendeklarasikannya (CONTRACT_QUESTIONS butir 7). Ditemukan oleh spec a11y terhadap backend nyata.
+    _Digantikan butir 64 sejak v1.1.0._
 50. **Pelaku audit hanya username** (atau "Sistem" bila kosong). PRD meminta username dan peran, tetapi `AuditEvent` tidak
     memuat peran.
 51. **Alasan audit dibaca dari `after`**: `changeReason` untuk penugasan dan `reason` untuk `PERIOD_REOPENED`; selain itu
@@ -185,6 +187,19 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     setelah 10 percobaan, IP B tidak.
 62. **`/api/v1/admin/` dijawab 404 oleh nginx**, jadi reset data demo tidak dapat dipanggil dari luar (PRD 20). Tidak ada
     layar yang memakainya; E2E memanggil API langsung.
+
+## v1.1.0 (butuh backend v1.2.0)
+
+63. **Dialog Ganti memakai `GET /pairings/{id}/candidates?position=&slotNo=`.** Untuk slot terisi, backend menilai
+    kandidat seolah ia menggantikan penghuni slot, sama seperti `PUT /assignments/{id}`; penghuni dan kru lain di
+    pairing tidak ditawarkan. Tabel Ganti kini menampilkan kelayakan, jumlah pelanggaran, dan alasan utama, dan tombol
+    Ganti mati untuk kandidat `eligible=false`. Keputusan akhir tetap dari respons PUT. Dialog tugaskan juga mengirim
+    `slotNo`. Daftar cadangan kru aktif (butir 21) dihapus. Penghuni slot menurut data dialog juga disaring di klien:
+    bila tab basi (slot sudah diganti di tab lain), backend menawarkan penghuni lama sebagai kandidat, dan memilihnya
+    tidak berarti penggantian. Pilihan lain berakhir di dialog konflik 409 seperti biasa (ditemukan E2E T8).
+64. **Urutan log audit dapat dipilih**: "Terbaru dulu" (bawaan) atau "Terlama dulu", disimpan di URL sebagai
+    `order=oldest`. Hanya urutan terlama yang mengirim `sort=occurredAt,asc`; bawaan tidak mengirim `sort`, sehingga
+    perilakunya sama dengan sebelumnya. Backend menerima `sort` hanya untuk `occurredAt` (backend ADR 0002 butir 85).
 
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 

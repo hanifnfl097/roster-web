@@ -178,6 +178,9 @@ describe('read-only roster APIs', () => {
     const cands = record('get', `/api/v1/pairings/${PAIRING_ID}/candidates`, [])
     await pairings.candidates(PAIRING_ID, 'PURSER')
     expect(cands[0]?.url.searchParams.get('position')).toBe('PURSER')
+    expect(cands[0]?.url.searchParams.has('slotNo')).toBe(false)
+    await pairings.candidates(PAIRING_ID, 'PURSER', 2)
+    expect(cands[1]?.url.searchParams.get('slotNo')).toBe('2')
 
     const crewList = record('get', '/api/v1/crew-members', page([]))
     await crew.list({ status: 'ACTIVE', position: 'CAPTAIN' })
