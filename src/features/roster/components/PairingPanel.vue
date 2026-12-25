@@ -220,9 +220,9 @@ async function onConflictReload(): Promise<void> {
         :aria-describedby="canDeletePairing(assignmentCount) ? undefined : 'pairing-delete-note'"
         @click="deleteOpen = true"
       />
-      <small v-if="!canDeletePairing(assignmentCount)" id="pairing-delete-note" class="muted">
+      <span v-if="!canDeletePairing(assignmentCount)" id="pairing-delete-note" class="muted note">
         {{ t('rosterUi.builder.deleteBlocked', { n: assignmentCount }) }}
-      </small>
+      </span>
     </div>
 
     <ErrorState v-if="detail.error.value" :error="detail.error.value" @retry="detail.refetch()" />
@@ -492,6 +492,11 @@ async function onConflictReload(): Promise<void> {
 
 .muted {
   color: var(--c-text-muted);
+}
+
+/* <small> menjadi 11,7 px; catatan minimal 12 px (audit UI v1.1.1). */
+.note {
+  font-size: var(--text-xs);
 }
 
 .duty {

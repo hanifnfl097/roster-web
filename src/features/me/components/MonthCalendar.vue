@@ -203,8 +203,10 @@ td.pad {
 }
 
 @media (max-width: 480px) {
+  /* Minimal 12 px; kode panjang boleh patah di sel sempit (audit UI v1.1.1). */
   .code {
-    font-size: 0.625rem;
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
   }
 }
 </style>

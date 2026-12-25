@@ -64,38 +64,55 @@ function rowClass(row: PairingRow): string | undefined {
         />
         <label for="filter-problems">{{ t('rosterUi.list.problemsOnly') }}</label>
       </span>
-      <Select
-        :model-value="filter.aircraftTypeId ?? null"
-        :options="typeOptions"
-        option-label="label"
-        option-value="value"
-        show-clear
-        :placeholder="t('rosterUi.list.aircraftType')"
-        :aria-label="t('rosterUi.list.aircraftType')"
-        @update:model-value="update({ aircraftTypeId: $event })"
-      />
-      <Select
-        :model-value="filter.baseAirportId ?? null"
-        :options="baseOptions"
-        option-label="label"
-        option-value="value"
-        show-clear
-        :placeholder="t('rosterUi.list.base')"
-        :aria-label="t('rosterUi.list.base')"
-        @update:model-value="update({ baseAirportId: $event })"
-      />
-      <InputText
-        :model-value="filter.fromDate ?? ''"
-        type="date"
-        :aria-label="t('rosterUi.list.fromDate')"
-        @update:model-value="update({ fromDate: $event || null })"
-      />
-      <InputText
-        :model-value="filter.toDate ?? ''"
-        type="date"
-        :aria-label="t('rosterUi.list.toDate')"
-        @update:model-value="update({ toDate: $event || null })"
-      />
+      <!-- Label terlihat untuk setiap filter, sama dengan halaman audit (audit UI v1.1.1). -->
+      <span class="filter-field">
+        <label id="filter-type-label" for="filter-type">{{
+          t('rosterUi.list.aircraftType')
+        }}</label>
+        <Select
+          :model-value="filter.aircraftTypeId ?? null"
+          input-id="filter-type"
+          aria-labelledby="filter-type-label"
+          :options="typeOptions"
+          option-label="label"
+          option-value="value"
+          show-clear
+          :placeholder="t('rosterUi.list.all')"
+          @update:model-value="update({ aircraftTypeId: $event })"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="filter-base-label" for="filter-base">{{ t('rosterUi.list.base') }}</label>
+        <Select
+          :model-value="filter.baseAirportId ?? null"
+          input-id="filter-base"
+          aria-labelledby="filter-base-label"
+          :options="baseOptions"
+          option-label="label"
+          option-value="value"
+          show-clear
+          :placeholder="t('rosterUi.list.all')"
+          @update:model-value="update({ baseAirportId: $event })"
+        />
+      </span>
+      <span class="filter-field">
+        <label for="filter-from">{{ t('rosterUi.list.fromDate') }}</label>
+        <InputText
+          id="filter-from"
+          :model-value="filter.fromDate ?? ''"
+          type="date"
+          @update:model-value="update({ fromDate: $event || null })"
+        />
+      </span>
+      <span class="filter-field">
+        <label for="filter-to">{{ t('rosterUi.list.toDate') }}</label>
+        <InputText
+          id="filter-to"
+          :model-value="filter.toDate ?? ''"
+          type="date"
+          @update:model-value="update({ toDate: $event || null })"
+        />
+      </span>
     </div>
     <PagedTable
       :value="visible"
@@ -162,7 +179,7 @@ function rowClass(row: PairingRow): string | undefined {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   gap: var(--space-3);
 }
 
@@ -170,6 +187,7 @@ function rowClass(row: PairingRow): string | undefined {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 2.5rem;
   font-size: var(--text-sm);
 }
 

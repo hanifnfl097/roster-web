@@ -180,6 +180,25 @@ describe('PairingList', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.find('tbody tr').text()).toContain('P2701-002')
   })
+
+  it('labels every filter with visible text and sends the dates up', async () => {
+    const app = await signedInApp('SCHEDULER')
+    const wrapper = mountWithApp(PairingList, app, { props: { rows: [row(1)] } })
+    await flushPromises()
+    const labels = new Map(
+      wrapper.findAll('.filters label').map((l) => [l.text(), l.attributes('for')]),
+    )
+    for (const text of ['Tipe pesawat', 'Base', 'Dari tanggal', 'Sampai tanggal']) {
+      const id = labels.get(text)
+      expect(id, text).toBeTruthy()
+      expect(wrapper.find(`#${id}`).exists(), text).toBe(true)
+    }
+    await wrapper.find(`#${labels.get('Dari tanggal')}`).setValue('2027-01-05')
+    await wrapper.find(`#${labels.get('Sampai tanggal')}`).setValue('2027-01-09')
+    const filters = wrapper.emitted('update:filter') ?? []
+    expect(filters.at(-2)?.[0]).toMatchObject({ fromDate: '2027-01-05' })
+    expect(filters.at(-1)?.[0]).toMatchObject({ toDate: '2027-01-09' })
+  })
 })
 
 describe('CrewBoard', () => {

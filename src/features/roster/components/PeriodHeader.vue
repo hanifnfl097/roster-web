@@ -345,7 +345,11 @@ h1 {
   font-weight: 600;
 }
 
+/* Angka satu digit tetap punya target cukup besar (WCAG 2.5.8; audit UI v1.1.1). */
 .stat-button {
+  min-width: var(--touch-target);
+  min-height: 2rem;
+  text-align: left;
   padding: 0;
   border: 0;
   background: none;

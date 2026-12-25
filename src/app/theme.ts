@@ -17,6 +17,17 @@ export const RosterPreset = definePreset(Aura, {
       900: '{blue.900}',
       950: '{blue.950}',
     },
+    // Cincin fokus kolom isian: bawaan Aura width 0 (hanya warna garis 1 px yang berubah). Dibuat
+    // sama dengan outline global base.css, 2 px warna primer (WCAG 2.4.7; audit UI v1.1.1).
+    formField: {
+      focusRing: {
+        width: '2px',
+        style: 'solid',
+        color: '{primary.color}',
+        offset: '2px',
+        shadow: 'none',
+      },
+    },
     colorScheme: {
       light: {
         primary: {
@@ -24,6 +35,12 @@ export const RosterPreset = definePreset(Aura, {
           contrastColor: '#ffffff',
           hoverColor: '{blue.800}',
           activeColor: '{blue.900}',
+        },
+        // Garis kolom isian Aura (surface.300) hanya 1,48:1 di atas putih; batas komponen butuh
+        // 3:1 (WCAG 1.4.11). surface.500 = 4,76:1. Juga berlaku untuk Select, Textarea, Checkbox.
+        formField: {
+          borderColor: '{surface.500}',
+          hoverBorderColor: '{surface.600}',
         },
       },
     },

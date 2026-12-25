@@ -17,5 +17,6 @@
   "mySchedule": "Jadwal saya",
   "myLeave": "Cuti saya",
   "mySwaps": "Tukar jadwal saya",
-  "offline": "Tidak ada koneksi. Perubahan dinonaktifkan sampai koneksi kembali."
+  "offline": "Tidak ada koneksi. Perubahan dinonaktifkan sampai koneksi kembali.",
+  "wideHint": "Layar ini paling nyaman di lebar 1280 px ke atas."
 }

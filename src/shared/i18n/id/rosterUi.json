@@ -47,6 +47,7 @@
     "filters": "Filter",
     "unfilledOnly": "Hanya yang belum penuh",
     "problemsOnly": "Hanya yang bermasalah",
+    "all": "Semua",
     "aircraftType": "Tipe pesawat",
     "base": "Base",
     "fromDate": "Dari tanggal",

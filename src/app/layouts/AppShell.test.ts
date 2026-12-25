@@ -127,6 +127,19 @@ describe('AppShell', () => {
     )
   })
 
+  it('carries the wide-screen hint for scheduler and admin screens only', async () => {
+    for (const role of ['SCHEDULER', 'ADMIN'] as const) {
+      const { wrapper } = await renderShell(role)
+      const hint = wrapper.find('.wide-hint')
+      expect(hint.exists()).toBe(true)
+      expect(hint.attributes('role')).toBe('note')
+      expect(hint.text()).toBe('Layar ini paling nyaman di lebar 1280 px ke atas.')
+      wrapper.unmount()
+    }
+    const { wrapper } = await renderShell('CREW')
+    expect(wrapper.find('.wide-hint').exists()).toBe(false)
+  })
+
   it('opens the menu as a drawer on narrow screens', async () => {
     const { app, wrapper } = await renderShell('CREW')
     const button = wrapper.find('button[aria-label="Buka menu navigasi"]')
