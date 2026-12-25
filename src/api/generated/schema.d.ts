@@ -217,7 +217,7 @@ export interface paths {
         };
         /**
          * Daftar kejadian audit
-         * @description Terbaru dulu; urutan tidak bisa diubah. since eksklusif, from/to = [from, to). before/after hanya ada di detail.
+         * @description Urutan: sort=occurredAt,desc (bawaan, terbaru dulu) atau occurredAt,asc (sejak v1.2.0); kolom lain 400. since eksklusif, from/to = [from, to). before/after hanya ada di detail.
          */
         get: operations["list_11"];
         put?: never;
@@ -900,8 +900,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Kandidat kru untuk slot kosong pertama
-         * @description Kru aktif berposisi itu yang belum ada di pairing, dengan hasil validasi dry-run. Urutan: layak dulu; lalu kru kokpit menurut sisa batas jam terkecil (7 hari, bulan, tahun) sesudah pairing ditambahkan, dari yang terbanyak; lalu employeeNo. Daftar kosong bila posisi itu sudah penuh.
+         * Kandidat kru untuk slot kosong pertama atau slot tertentu
+         * @description Kru aktif berposisi itu yang belum ada di pairing, dengan hasil validasi dry-run. Tanpa slotNo: slot kosong pertama, daftar kosong bila posisi itu sudah penuh. Dengan slotNo (sejak v1.2.0): slot itu; bila terisi, setiap kandidat dinilai sebagai pengganti penghuninya, sama dengan PUT /assignments/{id}. Urutan: layak dulu; lalu kru kokpit menurut sisa batas jam terkecil (7 hari, bulan, tahun) sesudah pairing ditambahkan, dari yang terbanyak; lalu employeeNo.
          */
         get: operations["candidates"];
         put?: never;
@@ -7680,6 +7680,8 @@ export interface operations {
         parameters: {
             query: {
                 position: "CAPTAIN" | "FIRST_OFFICER" | "PURSER" | "FLIGHT_ATTENDANT";
+                /** @description Nomor slot, 1 sampai jumlah komplemen posisi itu (sejak v1.2.0) */
+                slotNo?: number;
             };
             header?: never;
             path: {

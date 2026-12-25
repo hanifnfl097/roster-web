@@ -27,7 +27,7 @@ import { useNotify } from '@/shared/composables/useNotify'
 import { useIdempotencyKey } from '@/shared/query'
 import { describeError } from '@/shared/util/describeError'
 import { POSITION_LABEL_KEYS } from '@/shared/util/domainLabels'
-import { useCandidates, useCrewByPosition } from '../queries/useRosterQueries'
+import { useCandidates } from '../queries/useRosterQueries'
 import { useAssignmentMutations, usePeriodReload } from '../queries/useRosterMutations'
 
 /** Panjang changeReason dari kontrak (AssignmentUpdateRequest: 5 sampai 200). */
@@ -42,8 +42,6 @@ const props = defineProps<{
   periodStatus: PeriodStatus
   /** Diisi pada mode ganti: penugasan yang sedang ditampilkan (versinya dipakai untuk If-Match). */
   assignment?: AssignedCrew | null
-  /** Kru yang sudah ada di pairing; disaring dari daftar cadangan mode ganti. */
-  crewInPairing?: readonly string[]
 }>()
 const visible = defineModel<boolean>('visible', { required: true })
 const { t } = useI18n()
@@ -54,36 +52,25 @@ const idempotency = useIdempotencyKey()
 
 const isReplace = computed(() => props.assignment != null)
 const needsReason = computed(() => props.periodStatus === 'PUBLISHED')
+/**
+ * Kandidat untuk slot dialog ini (backend v1.2.0, ADR 0002 butir 63). Pada mode Ganti, kelayakan
+ * dihitung seolah kandidat menggantikan penghuni slot; penghuni dan kru lain di pairing tidak ikut.
+ */
 const candidates = useCandidates(
   () => props.pairingId,
   () => props.position,
+  () => props.slotNo,
   () => visible.value,
 )
-
-/**
- * Kontrak candidates mengembalikan daftar kosong bila posisi sudah penuh, yang selalu terjadi saat
- * mengganti kru di posisi penuh. Dialog Ganti lalu memakai daftar kru aktif berposisi sama, tanpa
- * petunjuk kelayakan; keputusan tetap dari respons PUT (ADR 0002 butir 21).
- */
-const usesCrewFallback = computed(
-  () => isReplace.value && candidates.isSuccess.value && (candidates.data.value?.length ?? 0) === 0,
+// Backend sudah mengecualikan penghuni slot. Bila data panel ini basi (slot sudah diganti di tab
+// lain), penghuni versi panel bisa muncul lagi sebagai kandidat; ia disembunyikan supaya pilihan
+// tetap berarti penggantian dan PUT basi berakhir di dialog konflik.
+const rows = computed<Candidate[]>(() =>
+  (candidates.data.value ?? []).filter(
+    (c) => !props.assignment || c.crewMemberId !== props.assignment.crewMemberId,
+  ),
 )
-const crewFallback = useCrewByPosition(
-  () => props.position,
-  () => visible.value && usesCrewFallback.value,
-)
-const rows = computed<Candidate[]>(() => {
-  if (!usesCrewFallback.value) return candidates.data.value ?? []
-  const taken = new Set(props.crewInPairing ?? [])
-  return (crewFallback.data.value ?? []).flatMap((crew) =>
-    crew.id && !taken.has(crew.id)
-      ? [{ crewMemberId: crew.id, fullName: crew.fullName, employeeNo: crew.employeeNo }]
-      : [],
-  )
-})
-const tableLoading = computed(
-  () => candidates.isFetching.value || (usesCrewFallback.value && crewFallback.isFetching.value),
-)
+const tableLoading = computed(() => candidates.isFetching.value)
 
 const search = ref('')
 const selected = ref<Candidate | null>(null)
@@ -163,7 +150,13 @@ const busy = computed(() => create.isPending.value || replace.isPending.value)
 const canSubmit = computed(() => {
   if (!selected.value?.crewMemberId || busy.value || rejected.value) return false
   if (!reasonValid.value) return false
-  if (isReplace.value) return selected.value.crewMemberId !== props.assignment?.crewMemberId
+  if (isReplace.value) {
+    // Petunjuk kandidat sudah menilai penggantian; keputusan akhir tetap dari respons PUT.
+    return (
+      selected.value.eligible !== false &&
+      selected.value.crewMemberId !== props.assignment?.crewMemberId
+    )
+  }
   return dryRun.value?.allowed === true && !validate.isPending.value
 })
 
@@ -281,9 +274,6 @@ function onReasonInput(): void {
         :aria-label="t('rosterUi.assign.search')"
         class="search"
       />
-      <Message v-if="usesCrewFallback" severity="info" size="small" :closable="false">
-        {{ t('rosterUi.assign.fallbackHint') }}
-      </Message>
       <DataTable
         v-model:selection="selected"
         :value="filtered"
@@ -301,11 +291,6 @@ function onReasonInput(): void {
           <template #body="{ data }">
             <span class="crew">
               {{ data.fullName }} <span class="muted">({{ data.employeeNo }})</span>
-              <Tag
-                v-if="assignment && data.crewMemberId === assignment.crewMemberId"
-                :value="t('rosterUi.assign.onDuty')"
-                severity="info"
-              />
             </span>
           </template>
         </Column>

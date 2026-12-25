@@ -24,7 +24,7 @@ services:
 
   api:
     <<: *backend
-    image: ghcr.io/hanifnfl097/aerodemo-api:${ROSTER_IMAGE_TAG:-1.1.0}
+    image: ghcr.io/hanifnfl097/aerodemo-api:${ROSTER_IMAGE_TAG:-1.2.0}
     environment:
       SPRING_PROFILES_ACTIVE: demo
       JAVA_TOOL_OPTIONS: -Xmx512m
@@ -36,7 +36,7 @@ services:
   # Pekerja auto-suggest (FM3, PRD frontend 16): mengambil run solver dari database yang sama.
   solver:
     <<: *backend
-    image: ghcr.io/hanifnfl097/aerodemo-solver:${ROSTER_IMAGE_TAG:-1.1.0}
+    image: ghcr.io/hanifnfl097/aerodemo-solver:${ROSTER_IMAGE_TAG:-1.2.0}
     environment:
       SPRING_PROFILES_ACTIVE: demo
       JAVA_TOOL_OPTIONS: -Xmx512m

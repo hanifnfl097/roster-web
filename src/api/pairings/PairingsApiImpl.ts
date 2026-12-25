@@ -24,10 +24,10 @@ export class PairingsApiImpl implements PairingsApi {
     return call(() => this.client.GET('/api/v1/pairings/{id}', { params: { path: { id } } }))
   }
 
-  candidates(id: string, position: Position): Promise<Candidate[]> {
+  candidates(id: string, position: Position, slotNo?: number): Promise<Candidate[]> {
     return call(() =>
       this.client.GET('/api/v1/pairings/{id}/candidates', {
-        params: { path: { id }, query: { position } },
+        params: { path: { id }, query: { position, slotNo } },
       }),
     )
   }

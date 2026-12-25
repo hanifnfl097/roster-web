@@ -138,10 +138,6 @@ const dialogAssignment = computed(() =>
     ? (slots.value.find((s) => s.key === dialogSlot.value?.key)?.assignment ?? null)
     : null,
 )
-const crewInPairing = computed(() =>
-  (pairing.value?.assignments ?? []).flatMap((a) => (a.crewMemberId ? [a.crewMemberId] : [])),
-)
-
 // Hapus penugasan.
 const removing = ref<SlotRow | null>(null)
 const confirmOpen = ref(false)
@@ -346,7 +342,6 @@ async function onConflictReload(): Promise<void> {
       :slot-no="dialogSlot.slotNo"
       :period-status="periodStatus"
       :assignment="dialogAssignment"
-      :crew-in-pairing="crewInPairing"
     />
     <ConfirmDialog
       v-model:visible="confirmOpen"

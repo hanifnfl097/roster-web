@@ -13,7 +13,11 @@ import type {
 export interface PairingsApi {
   list(query?: PairingQuery): Promise<PairingPage>
   get(id: string): Promise<PairingDetail>
-  candidates(id: string, position: Position): Promise<Candidate[]>
+  /**
+   * Kandidat untuk slot kosong pertama, atau untuk `slotNo` bila diisi (backend v1.2.0). Pada slot
+   * terisi, kelayakan dihitung seolah kandidat menggantikan penghuninya.
+   */
+  candidates(id: string, position: Position, slotNo?: number): Promise<Candidate[]>
   create(body: PairingRequest): Promise<PairingResponse>
   replaceLegs(id: string, version: number, legs: LegRequest[]): Promise<PairingResponse>
   remove(id: string, version: number): Promise<void>

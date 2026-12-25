@@ -6,7 +6,8 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **v1.0.0**, seluruh fase 2 (FM0 sampai FM4) selesai. Butuh backend **v1.1.0** atau lebih baru.
+Status: **v1.1.0**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
+pilihan urutan log audit. Butuh backend **v1.2.0** atau lebih baru.
 Spesifikasi: [docs/PRD-frontend.md](docs/PRD-frontend.md); laporan rilis: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 
 ## Fitur menurut peran
@@ -110,7 +111,7 @@ docker compose -f e2e/docker-compose.yml down -v
 
 Skenario T1 sampai T9, Demo, dan a11y (axe dan CSP pada halaman utama tiap peran); Demo menjalankan solver
 sungguhan, sehingga rangkaian penuh butuh sekitar 7 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan
-`1.1.0`).
+`1.2.0`).
 
 Waktu muat pada 4G tersimulasi diukur terhadap citra web (`docker compose up`), tidak berjalan di CI biasa:
 
@@ -132,30 +133,26 @@ citra `ghcr.io/hanifnfl097/roster-web` (amd64 dan arm64) yang dipindai Trivy, la
 - [ADR 0002: penyesuaian terhadap PRD](docs/adr/0002-prd-adjustments.md)
 - [Pertanyaan kontrak](docs/CONTRACT_QUESTIONS.md)
 - [Penerapan demo](docs/deploy.md)
-- [Laporan rilis v1.0.0](docs/FINAL_REPORT.md)
+- [Laporan rilis v1.0.0 dan v1.1.0](docs/FINAL_REPORT.md)
 - Backend: [hanifnfl097/aerodemo](https://github.com/hanifnfl097/aerodemo#readme)
 
 ## Batasan yang diketahui
 
 - Hanya bahasa Indonesia dan tema terang.
 - Lama berjalan solver adalah perkiraan dari jam peramban (ADR 0002 butir 41).
-- Dialog Ganti pada posisi yang sudah penuh tidak menampilkan petunjuk kelayakan (ADR 0002 butir 21).
 - Pelaku di audit hanya username; kontrak tidak memuat perannya (ADR 0002 butir 50).
 - Tabel laporan tanpa jumlah pairing per kru; skema laporan tidak memilikinya (ADR 0002 butir 53).
 - Penyusun pairing memakai tombol, bukan seret dan lepas (ADR 0002 butir 47).
 
 ## Yang akan saya kerjakan berikutnya
 
-Hal yang sengaja dipotong dari v1.0.0:
+Hal yang sengaja dipotong dari v1.0.0 (petunjuk kelayakan Ganti dan urutan audit sudah masuk v1.1.0):
 
-1. Petunjuk kelayakan pada dialog Ganti untuk posisi yang sudah penuh, setelah backend menyediakan kandidat
-   untuk slot terisi (CONTRACT_QUESTIONS butir 5).
-2. Peran pelaku di audit dan urutan audit yang bisa dipilih, bila backend menambahkannya ke kontrak
-   (butir 7).
-3. Ekspor audit dan laporan (CSV), di luar MVP PRD.
-4. Tema gelap dan antarmuka bahasa Inggris; struktur i18n dan token warna sudah siap.
-5. Seret dan lepas di penyusun pairing dan Papan kru, dengan alternatif keyboard yang setara.
-6. Pengukuran waktu muat otomatis di CI (Lighthouse CI terhadap citra rilis) dan uji visual.
+1. Peran pelaku di audit, bila backend menambahkannya ke kontrak.
+2. Ekspor audit dan laporan (CSV), di luar MVP PRD.
+3. Tema gelap dan antarmuka bahasa Inggris; struktur i18n dan token warna sudah siap.
+4. Seret dan lepas di penyusun pairing dan Papan kru, dengan alternatif keyboard yang setara.
+5. Pengukuran waktu muat otomatis di CI (Lighthouse CI terhadap citra rilis) dan uji visual.
 
 ## Lisensi
 

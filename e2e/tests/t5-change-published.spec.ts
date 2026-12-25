@@ -30,6 +30,10 @@ test('replacing a crew member in a published period needs a reason and notifies 
 
   await slot.getByRole('button', { name: /^Ganti / }).click()
   const dialog = assignDialog(page)
+  // Kandidat untuk slot terisi membawa tanda kelayakan; penghuni slot tidak ditawarkan.
+  const candidates = dialog.getByRole('table', { name: 'Kandidat kru' })
+  await expect(candidates.locator('tbody tr').first()).toContainText(/Layak|Tidak layak/)
+  await expect(candidates).not.toContainText('AD-1001')
   await pickCandidate(page)
   const submit = dialog.getByRole('button', { name: 'Ganti', exact: true })
   const reason = dialog.getByRole('textbox', { name: 'Alasan perubahan' })

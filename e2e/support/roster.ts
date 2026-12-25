@@ -14,8 +14,8 @@ export async function pickCandidate(page: Page, employeeNo?: string): Promise<vo
   const table = assignDialog(page).getByRole('table', { name: 'Kandidat kru' })
   const rows = table.locator('tbody').getByRole('row')
   await expect(rows.first()).toContainText(/AD-\d+/)
-  // Tanpa nomor pegawai: kandidat pertama yang tidak ditandai "Tidak layak" (daftar cadangan mode
-  // Ganti tidak punya tanda kelayakan).
+  // Tanpa nomor pegawai: kandidat pertama yang tidak ditandai "Tidak layak". Sejak v1.1.0 mode Ganti
+  // juga punya tanda kelayakan untuk slot yang diganti (ADR 0002 butir 63).
   const row = employeeNo
     ? rows.filter({ hasText: employeeNo })
     : rows.filter({ hasNotText: 'Tidak layak' }).first()
