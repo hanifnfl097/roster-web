@@ -49,10 +49,19 @@ test('the scheduler fills January with the solver, publishes it, and crew see it
   expect(await serious(page)).toEqual([])
 
   await page.getByRole('button', { name: 'Terima semua' }).click()
+  // Menerapkan ~200 usulan memakan 3-4 detik di backend, lalu dialog hasil baru terbuka setelah
+  // refetch query terkait. Tunggu respons accept itu sendiri, jangan menghabiskan batas 5 detik
+  // `expect` untuk kerja server; batas `expect` cukup untuk refetch dan render dialog.
+  const accepted = page.waitForResponse(
+    (res) =>
+      /\/api\/v1\/solver-runs\/[^/]+\/accept$/.test(res.url()) && res.request().method() === 'POST',
+    { timeout: 60_000 },
+  )
   await page
     .getByRole('dialog', { name: 'Terima semua usulan?' })
     .getByRole('button', { name: 'Terima semua' })
     .click()
+  expect((await accepted).status()).toBe(200)
   const result = page.getByTestId('solver-accept-result')
   await expect(result).toContainText(/Diterapkan \d+, ditolak 0/)
   await page
