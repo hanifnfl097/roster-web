@@ -147,7 +147,13 @@ async function logout(): Promise<void> {
       </nav>
     </Drawer>
 
-    <div v-if="!online" class="offline" role="status">{{ t('nav.offline') }}</div>
+    <div class="banners">
+      <div v-if="!online" class="offline" role="status">{{ t('nav.offline') }}</div>
+      <!-- PRD frontend, tata letak 768 sampai 1279 px; tampil lewat CSS saja (ADR 0002 butir 66). -->
+      <p v-if="store.role === 'SCHEDULER' || store.role === 'ADMIN'" class="wide-hint" role="note">
+        {{ t('nav.wideHint') }}
+      </p>
+    </div>
 
     <main id="main-content" class="content" tabindex="-1">
       <ErrorState v-if="renderError" :error="renderError" @retry="renderError = null" />
@@ -283,11 +289,28 @@ nav ul {
   font-weight: 600;
 }
 
-.offline {
+.banners {
   grid-area: banner;
+}
+
+.offline {
   padding: var(--space-2) var(--space-6);
   background: var(--c-warning-bg);
   color: var(--c-warning-text);
+}
+
+.wide-hint {
+  display: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-6);
+  background: var(--c-info-bg);
+  color: var(--c-info-text);
+}
+
+@media (768px <= width < 1280px) {
+  .wide-hint {
+    display: block;
+  }
 }
 
 .content {

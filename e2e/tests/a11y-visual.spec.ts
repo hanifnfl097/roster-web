@@ -1,0 +1,110 @@
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { apiAs, periodByName, resetDemoData } from '../support/api'
+import { signIn } from '../support/auth'
+
+// Temuan audit UI v1.1.1 yang tidak diperiksa axe, diukur langsung di peramban: kontras garis
+// input (WCAG 1.4.11), cincin fokus input (2.4.7), ukuran target (2.5.8), spanduk tablet (PRD
+// frontend tata letak 768 sampai 1279 px), dan teks minimal 12 px di panel pairing.
+let rosterUrl = ''
+
+test.beforeAll(async () => {
+  await resetDemoData()
+  const api = await apiAs('scheduler1')
+  try {
+    const period = await periodByName(api, '2027-01')
+    const pairings = await api.get<{ content: { id: string; code: string }[] }>(
+      `/api/v1/pairings?periodId=${period.id}&size=100`,
+    )
+    const full = pairings.content.find((p) => p.code === 'P2701-001') ?? pairings.content[0]
+    rosterUrl = `/periods/${period.id}/roster?pairing=${full?.id}`
+  } finally {
+    await api.dispose()
+  }
+})
+
+async function pageAs(browser: Browser, username: string, width: number): Promise<Page> {
+  const context = await browser.newContext({ viewport: { width, height: 800 } })
+  const page = await context.newPage()
+  await signIn(page, username)
+  return page
+}
+
+/** Rasio kontras WCAG dua warna CSS rgb()/rgba(). */
+function contrast(a: string, b: string): number {
+  const lum = (css: string) => {
+    const [r, g, bl] = (css.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const c = Number(v) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (bl ?? 0)
+  }
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)
+}
+
+test('form fields have a 3:1 border and a 2 px focus ring', async ({ browser }) => {
+  const page = await pageAs(browser, 'scheduler1', 1366)
+  await page.goto('/audit')
+  const actor = page.locator('#audit-actor')
+  await expect(actor).toBeVisible()
+  const { border, background } = await actor.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return { border: s.borderTopColor, background: s.backgroundColor }
+  })
+  expect(contrast(border, background)).toBeGreaterThanOrEqual(3)
+
+  await actor.focus()
+  await page.keyboard.press('Tab')
+  const ring = await page.evaluate(() => {
+    const s = getComputedStyle(document.activeElement as Element)
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) }
+  })
+  expect(ring.style).not.toBe('none')
+  expect(ring.width).toBeGreaterThanOrEqual(2)
+})
+
+test('the error count button is at least 24 px and panel text at least 12 px', async ({
+  browser,
+}) => {
+  const page = await pageAs(browser, 'scheduler1', 1366)
+  await page.goto(rosterUrl)
+  const button = page.getByTestId('stat-errors')
+  await expect(button).toBeVisible()
+  const box = await button.boundingBox()
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(24)
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(24)
+
+  const panel = page.getByTestId('pairing-panel')
+  await expect(panel.getByTestId('slot-row').first()).toBeVisible()
+  const tiny = await panel.evaluate((root) => {
+    const found: string[] = []
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement
+      const text = walker.currentNode.textContent?.trim()
+      if (!el || !text || el.getClientRects().length === 0) continue
+      if (parseFloat(getComputedStyle(el).fontSize) < 12) found.push(text)
+    }
+    return found
+  })
+  expect(tiny).toEqual([])
+})
+
+test('the wide-screen hint shows between 768 and 1279 px for schedulers only', async ({
+  browser,
+}) => {
+  const tablet = await pageAs(browser, 'scheduler1', 1024)
+  await tablet.goto('/roster')
+  const hint = tablet.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')
+  await expect(hint).toBeVisible()
+
+  const desktop = await pageAs(browser, 'scheduler1', 1366)
+  await desktop.goto('/roster')
+  await expect(desktop.locator('main h1').first()).toBeVisible()
+  await expect(desktop.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')).toBeHidden()
+
+  const crew = await pageAs(browser, 'ad-1003', 1024)
+  await crew.goto('/me')
+  await expect(crew.locator('main h1').first()).toBeVisible()
+  await expect(crew.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')).toHaveCount(0)
+})

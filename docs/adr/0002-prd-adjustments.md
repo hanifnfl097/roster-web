@@ -201,6 +201,20 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     `order=oldest`. Hanya urutan terlama yang mengirim `sort=occurredAt,asc`; bawaan tidak mengirim `sort`, sehingga
     perilakunya sama dengan sebelumnya. Backend menerima `sort` hanya untuk `occurredAt` (backend ADR 0002 butir 85).
 
+## v1.1.1 (perbaikan audit UI/UX)
+
+65. **Token kolom isian di tema.** Garis bawaan Aura (`surface.300`) hanya 1,48:1 di atas putih, di bawah 3:1 untuk
+    batas komponen (WCAG 1.4.11); `formField.borderColor` menjadi `surface.500` (4,76:1) untuk semua input, select,
+    textarea, dan checkbox. Cincin fokus kolom isian bawaan Aura lebarnya 0, sehingga fokus hanya terlihat dari warna
+    garis 1 px; kini 2 px warna primer dengan offset 2 px, sama dengan outline global (WCAG 2.4.7). Diukur di
+    `e2e/tests/a11y-visual.spec.ts`, karena axe tidak memeriksanya.
+66. **Spanduk "Layar ini paling nyaman di lebar 1280 px ke atas"** untuk SCHEDULER dan ADMIN di lebar 768 sampai
+    1279 px (PRD tata letak). Tampil lewat media query CSS saja, tanpa JS dan tanpa tombol tutup; kru tidak
+    melihatnya, karena layarnya dirancang mulai 360 px. Filter Daftar pairing juga diberi label terlihat, tombol
+    angka galat diberi target minimal 44×32 px, nomor pegawai di dialog kandidat tidak lagi dipenggal, dan teks
+    catatan minimal 12 px (aturan global `small` di `base.css`, karena bawaan peramban menghasilkan 11,7 px untuk teks
+    bantuan dan galat form).
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

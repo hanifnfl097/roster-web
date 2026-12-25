@@ -287,14 +287,20 @@ function onReasonInput(): void {
         :table-props="{ 'aria-label': t('rosterUi.assign.candidates') }"
         data-testid="candidate-table"
       >
-        <Column :header="t('rosterUi.assign.crew')">
+        <!-- Nama di baris pertama, nomor pegawai utuh di baris kedua (audit UI v1.1.1). -->
+        <Column :header="t('rosterUi.assign.crew')" :style="{ minWidth: '12rem' }">
           <template #body="{ data }">
             <span class="crew">
-              {{ data.fullName }} <span class="muted">({{ data.employeeNo }})</span>
+              <span>{{ data.fullName }}</span>
+              <span class="emp nowrap muted">({{ data.employeeNo }})</span>
             </span>
           </template>
         </Column>
-        <Column :header="t('rosterUi.assign.eligibility')">
+        <Column
+          :header="t('rosterUi.assign.eligibility')"
+          :header-style="{ whiteSpace: 'nowrap' }"
+          :body-style="{ whiteSpace: 'nowrap' }"
+        >
           <template #body="{ data }">
             <Tag
               v-if="data.eligible != null"
@@ -304,7 +310,7 @@ function onReasonInput(): void {
             <span v-else class="muted">{{ t('rosterUi.assign.unknown') }}</span>
           </template>
         </Column>
-        <Column :header="t('rosterUi.assign.counts')">
+        <Column :header="t('rosterUi.assign.counts')" :style="{ minWidth: '7rem' }">
           <template #body="{ data }">
             <span v-if="data.eligible == null" class="muted">{{
               t('rosterUi.assign.unknown')
@@ -411,9 +417,11 @@ function onReasonInput(): void {
 }
 
 .crew {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
+  display: grid;
+}
+
+.emp {
+  font-size: var(--text-xs);
 }
 
 .muted {

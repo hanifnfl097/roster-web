@@ -1,5 +1,16 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.1.1** (25 Desember 2026) memperbaiki temuan audit UI/UX (ADR 0002 butir 65 dan 66):
+>
+> - garis input 4,76:1 (sebelumnya 1,48:1) dan cincin fokus input 2 px;
+> - label terlihat di filter Daftar pairing;
+> - nomor pegawai utuh di dialog kandidat;
+> - target tombol galat minimal 44×32 px;
+> - spanduk tablet 768 sampai 1279 px;
+> - teks catatan minimal 12 px.
+>
+> Pengukuran ini dijaga `e2e/tests/a11y-visual.spec.ts`.
+
 > **v1.1.0** (25 Desember 2026, butuh backend v1.2.0). Ada dua tambahan:
 >
 > - Dialog Ganti memakai `candidates?slotNo=` dan menampilkan kelayakan kandidat pengganti (ADR 0002 butir 63).

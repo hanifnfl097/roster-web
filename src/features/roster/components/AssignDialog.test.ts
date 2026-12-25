@@ -81,6 +81,8 @@ describe('AssignDialog (assign)', () => {
     await mountDialog()
     expect(rowOf('AD-1003').textContent).toContain('Tidak layak')
     expect(rowOf('AD-1003').textContent).toContain('Jam terbang 7 hari melewati batas.')
+    // Nomor pegawai di elemen sendiri yang tidak dipenggal (audit UI v1.1.1).
+    expect(rowOf('AD-1003').querySelector('.emp')?.textContent?.trim()).toBe('(AD-1003)')
 
     rowOf('AD-1003').click()
     await until(() => document.body.textContent?.includes('Tidak boleh ditugaskan'))
