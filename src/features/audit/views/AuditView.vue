@@ -106,24 +106,30 @@ function label(key: string | null, fallback: string | undefined): string {
     </header>
     <p class="note">{{ t('audit.readOnly') }}</p>
     <div class="list-filters" role="group" :aria-label="t('audit.filters')">
-      <Select
-        v-model="period"
-        input-id="audit-period"
-        :aria-label="t('audit.period')"
-        :options="periodOptions"
-        option-label="label"
-        option-value="value"
-      />
-      <Select
-        v-model="action"
-        input-id="audit-action"
-        :aria-label="t('audit.actionFilter')"
-        :options="actionOptions"
-        option-label="label"
-        option-value="value"
-        filter
-        :pt="{ pcFilter: { root: { 'aria-label': t('audit.actionSearch') } } }"
-      />
+      <span class="filter-field">
+        <label id="audit-period-label" for="audit-period">{{ t('audit.period') }}</label>
+        <Select
+          v-model="period"
+          input-id="audit-period"
+          aria-labelledby="audit-period-label"
+          :options="periodOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="audit-action-label" for="audit-action">{{ t('audit.actionFilter') }}</label>
+        <Select
+          v-model="action"
+          input-id="audit-action"
+          aria-labelledby="audit-action-label"
+          :options="actionOptions"
+          option-label="label"
+          option-value="value"
+          filter
+          :pt="{ pcFilter: { root: { 'aria-label': t('audit.actionSearch') } } }"
+        />
+      </span>
       <span class="filter-field">
         <label for="audit-actor">{{ t('audit.actor') }}</label>
         <InputText id="audit-actor" v-model="actorInput" type="search" autocomplete="off" />
@@ -136,14 +142,17 @@ function label(key: string | null, fallback: string | undefined): string {
         <label for="audit-to">{{ t('audit.to') }}</label>
         <InputText id="audit-to" v-model="to" type="date" />
       </span>
-      <Select
-        v-model="order"
-        input-id="audit-order"
-        :aria-label="t('audit.order')"
-        :options="orderOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="audit-order-label" for="audit-order">{{ t('audit.order') }}</label>
+        <Select
+          v-model="order"
+          input-id="audit-order"
+          aria-labelledby="audit-order-label"
+          :options="orderOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
     </div>
     <PagedTable
       :value="rows"

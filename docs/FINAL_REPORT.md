@@ -1,5 +1,9 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.1.2** (26 Desember 2026) memberi label terlihat pada semua filter Select di halaman daftar, seperti Log audit,
+> Kru, Pelanggaran periode, dan Pengguna (ADR 0002 butir 67). Labelnya pendek tanpa awalan "Filter", dan baris filter
+> Log audit kini rata bawah.
+
 > **v1.1.1** (25 Desember 2026) memperbaiki temuan audit UI/UX (ADR 0002 butir 65 dan 66):
 >
 > - garis input 4,76:1 (sebelumnya 1,48:1) dan cincin fokus input 2 px;

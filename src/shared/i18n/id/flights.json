@@ -3,7 +3,7 @@
   "period": "Periode",
   "from": "Dari tanggal",
   "to": "Sampai tanggal",
-  "statusFilter": "Filter status",
+  "statusFilter": "Status",
   "allStatuses": "Semua status",
   "unassignedOnly": "Hanya yang belum masuk pairing",
   "readOnlyNote": "Periode ini tidak lagi berstatus Draf; penerbangan hanya dapat dilihat.",

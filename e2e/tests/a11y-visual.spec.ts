@@ -90,6 +90,44 @@ test('the error count button is at least 24 px and panel text at least 12 px', a
   expect(tiny).toEqual([])
 })
 
+// v1.1.2 (ADR 0002 butir 67): filter Select di halaman daftar punya label terlihat, dan baris
+// filter Log audit rata bawah dengan isian berlabel di sebelahnya.
+test('list filters have visible labels and the audit filter row lines up', async ({ browser }) => {
+  const page = await pageAs(browser, 'scheduler1', 1366)
+  const api = await apiAs('scheduler1')
+  const period = await periodByName(api, '2027-01')
+  await api.dispose()
+  const pages: [string, string[]][] = [
+    ['/audit', ['Periode', 'Aksi', 'Urutan']],
+    ['/crew', ['Status', 'Kelompok', 'Posisi']],
+    [`/periods/${period.id}/violations`, ['Tingkat', 'Kode', 'Kru']],
+  ]
+  for (const [path, labels] of pages) {
+    await page.goto(path)
+    for (const name of labels) {
+      await expect(
+        page.getByRole('combobox', { name, exact: true }),
+        `${path} ${name}`,
+      ).toBeVisible()
+      await expect(page.locator('label', { hasText: new RegExp(`^${name}$`) })).toBeVisible()
+    }
+  }
+
+  await page.goto('/audit')
+  await expect(page.locator('#audit-actor')).toBeVisible()
+  const bottoms = await page
+    .locator('.list-filters .p-select, .list-filters input')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom))
+  expect(bottoms.length).toBeGreaterThanOrEqual(6)
+  expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2)
+
+  const admin = await pageAs(browser, 'admin', 1366)
+  await admin.goto('/users')
+  for (const name of ['Peran', 'Status']) {
+    await expect(admin.getByRole('combobox', { name, exact: true })).toBeVisible()
+  }
+})
+
 test('the wide-screen hint shows between 768 and 1279 px for schedulers only', async ({
   browser,
 }) => {

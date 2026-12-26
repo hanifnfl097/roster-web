@@ -75,24 +75,32 @@ function positionLabel(value: string | undefined): string {
       <h1 tabindex="-1" data-page-heading>{{ t('pages.reportsWorkload') }}</h1>
     </header>
     <div class="list-filters">
-      <Select
-        v-model="periodParam"
-        input-id="report-period"
-        :aria-label="t('reports.period')"
-        :options="periodOptions"
-        option-label="label"
-        option-value="value"
-        :placeholder="t('reports.choosePeriod')"
-        :loading="periodList.isPending.value"
-      />
-      <Select
-        v-model="positionParam"
-        input-id="report-position"
-        :aria-label="t('reports.positionFilter')"
-        :options="positionOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="report-period-label" for="report-period">{{ t('reports.period') }}</label>
+        <Select
+          v-model="periodParam"
+          input-id="report-period"
+          aria-labelledby="report-period-label"
+          :options="periodOptions"
+          option-label="label"
+          option-value="value"
+          :placeholder="t('reports.choosePeriod')"
+          :loading="periodList.isPending.value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="report-position-label" for="report-position">{{
+          t('reports.positionFilter')
+        }}</label>
+        <Select
+          v-model="positionParam"
+          input-id="report-position"
+          aria-labelledby="report-position-label"
+          :options="positionOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
     </div>
 
     <EmptyState v-if="!periodId && !periodList.isPending.value" :title="t('reports.noPeriods')" />

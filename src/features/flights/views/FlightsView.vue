@@ -130,11 +130,11 @@ function route(row: FlightResponse): string {
     </header>
     <div class="list-filters">
       <div class="filter-field">
-        <label for="flights-period">{{ t('flights.period') }}</label>
+        <label id="flights-period-label" for="flights-period">{{ t('flights.period') }}</label>
         <Select
           v-model="periodParam"
           input-id="flights-period"
-          :aria-label="t('flights.period')"
+          aria-labelledby="flights-period-label"
           :options="periodOptions"
           option-label="label"
           option-value="value"
@@ -149,14 +149,19 @@ function route(row: FlightResponse): string {
         <label for="flights-to">{{ t('flights.to') }}</label>
         <InputText id="flights-to" v-model="to" type="date" />
       </div>
-      <Select
-        v-model="status"
-        input-id="flights-status"
-        :aria-label="t('flights.statusFilter')"
-        :options="statusOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="flights-status-label" for="flights-status">{{
+          t('flights.statusFilter')
+        }}</label>
+        <Select
+          v-model="status"
+          input-id="flights-status"
+          aria-labelledby="flights-status-label"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
       <div class="check">
         <Checkbox v-model="unassigned" input-id="flights-unassigned" binary />
         <label for="flights-unassigned">{{ t('flights.unassignedOnly') }}</label>

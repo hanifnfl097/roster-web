@@ -1,7 +1,7 @@
 {
   "add": "Tambah pengguna",
-  "roleFilter": "Filter peran",
-  "stateFilter": "Filter status",
+  "roleFilter": "Peran",
+  "stateFilter": "Status",
   "allRoles": "Semua peran",
   "allStates": "Semua status",
   "tableLabel": "Daftar pengguna",

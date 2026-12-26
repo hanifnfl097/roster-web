@@ -1,9 +1,9 @@
 {
   "add": "Tambah kru",
   "search": "Cari nama atau nomor pegawai",
-  "statusFilter": "Filter status",
-  "groupFilter": "Filter kelompok",
-  "positionFilter": "Filter posisi",
+  "statusFilter": "Status",
+  "groupFilter": "Kelompok",
+  "positionFilter": "Posisi",
   "allStatuses": "Semua status",
   "allGroups": "Semua kelompok",
   "allPositions": "Semua posisi",
