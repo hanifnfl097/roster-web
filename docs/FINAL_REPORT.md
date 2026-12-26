@@ -1,5 +1,9 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.3.0** (27 Desember 2026): kartu duty kru menampilkan rekan sepenerbangan (posisi, nama, nomor pegawai) dari
+> `ScheduleItem.crewmates` backend v1.3.0 (ADR 0002 butir 71). Butuh backend v1.3.0; kontrak disalin byte-identik
+> dari tag backend `v1.3.0`.
+
 > **v1.2.1** (26 Desember 2026): sel kalender bulanan kru menampilkan kode pairing pendek (`T1-2`, bukan
 > `P2701-T1-2`), sehingga terbaca utuh di layar 375 px (ADR 0002 butir 70). Kode lengkap tetap ada di label
 > aksesibel, petunjuk kursor, dan rincian hari.

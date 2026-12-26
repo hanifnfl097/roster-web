@@ -39,5 +39,6 @@
     "sun": "Min"
   },
   "swap": "Tukar",
-  "swapPairing": "Tukar pairing {code}"
+  "swapPairing": "Tukar pairing {code}",
+  "crewmates": "Rekan bertugas"
 }

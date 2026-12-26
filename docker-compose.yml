@@ -30,14 +30,14 @@ services:
 
   api:
     <<: *backend
-    image: ghcr.io/hanifnfl097/aerodemo-api:${ROSTER_IMAGE_TAG:-1.2.0}
+    image: ghcr.io/hanifnfl097/aerodemo-api:${ROSTER_IMAGE_TAG:-1.3.0}
     environment:
       SPRING_PROFILES_ACTIVE: demo
       JAVA_TOOL_OPTIONS: -Xmx512m
 
   solver:
     <<: *backend
-    image: ghcr.io/hanifnfl097/aerodemo-solver:${ROSTER_IMAGE_TAG:-1.2.0}
+    image: ghcr.io/hanifnfl097/aerodemo-solver:${ROSTER_IMAGE_TAG:-1.3.0}
     environment:
       SPRING_PROFILES_ACTIVE: demo
       JAVA_TOOL_OPTIONS: -Xmx512m

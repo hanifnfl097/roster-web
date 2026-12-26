@@ -30,6 +30,10 @@ function schedule(overrides: Partial<ScheduleResponse> = {}): ScheduleResponse {
         pairingCode: 'P2702-001',
         periodId: uuid(20),
         position: 'CAPTAIN',
+        crewmates: [
+          { position: 'FIRST_OFFICER', employeeNo: 'AD-1101', fullName: 'Rani Siregar' },
+          { position: 'PURSER', employeeNo: 'AD-1201', fullName: 'Dimas Lubis' },
+        ],
         duties: [
           {
             dutyNo: 1,
@@ -102,6 +106,16 @@ describe('buildAgenda', () => {
       releaseDayOffset: 0,
     })
     expect(duty.legs.map((l) => l.flightNo)).toEqual(['AD901', 'AD902'])
+  })
+
+  it('carries the crewmates of the pairing in backend order, or none', () => {
+    const duty = expectDefined(agenda[1]?.duties[0])
+    expect(duty.crewmates).toEqual([
+      { position: 'FIRST_OFFICER', employeeNo: 'AD-1101', fullName: 'Rani Siregar' },
+      { position: 'PURSER', employeeNo: 'AD-1201', fullName: 'Dimas Lubis' },
+    ])
+    // Item tanpa crewmates (backend lama) menjadi daftar kosong.
+    expect(agenda[2]?.duties[0]?.crewmates).toEqual([])
   })
 
   it('keeps a duty that crosses WIB midnight on its report day, marked +1', () => {

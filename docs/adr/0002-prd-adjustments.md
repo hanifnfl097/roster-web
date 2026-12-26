@@ -250,6 +250,16 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     dipakai kedua fitur. Kode lengkap tetap ada di `aria-label` sel, petunjuk kursor (`title`), lembar rincian hari,
     dan tab Agenda. Dijaga `me.test.ts` dan `e2e/tests/t6-my-schedule.spec.ts` (kode utuh di sel 375 px).
 
+## v1.3.0 (rekan sepenerbangan)
+
+71. **Kartu duty kru menampilkan "Rekan bertugas"** dari `ScheduleItem.crewmates` (backend v1.3.0, ADR 0002 backend
+    butir 86; keputusan pemilik proyek 26 Desember 2026). Setiap baris berisi posisi, nama, dan nomor pegawai, urut
+    dari backend. Daftar ini tampil di tab Agenda dan lembar rincian hari Kalender, dan disembunyikan bila kosong.
+    Jadwal, batas jam, dan data lain rekan tetap tertutup; nama rekan tidak masuk berkas iCal. Judul bagian berupa
+    label teks, bukan heading, karena kartu juga muncul di lembar rincian tanpa heading di atasnya; daftarnya
+    berlabel `Rekan bertugas` untuk pembaca layar. Dijaga `DutyCard.test.ts`, `buildAgenda.test.ts`, `me.test.ts`,
+    dan `e2e/tests/t6-my-schedule.spec.ts`.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

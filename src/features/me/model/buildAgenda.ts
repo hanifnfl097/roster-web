@@ -2,6 +2,7 @@ import type {
   AbsenceType,
   Position,
   ScheduleAbsence,
+  ScheduleCrewmate,
   ScheduleLeg,
   ScheduleResponse,
 } from '@/api/types'
@@ -25,6 +26,8 @@ export interface AgendaDuty {
   /** Rute berantai, misalnya CGK → SUB → CGK. */
   route: string
   legs: ScheduleLeg[]
+  /** Rekan lain di pairing ini, urutan dari backend (kontrak v1.3.0); kosong bila backend lama. */
+  crewmates: ScheduleCrewmate[]
 }
 
 export interface AgendaAbsence {
@@ -97,6 +100,7 @@ export function buildAgenda(schedule: ScheduleResponse): AgendaDay[] {
         flightMinutes: duty.flightMinutes ?? 0,
         route: chainRoute(legs),
         legs,
+        crewmates: item.crewmates ?? [],
       })
     }
   }

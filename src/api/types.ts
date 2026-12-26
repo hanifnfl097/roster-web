@@ -107,6 +107,7 @@ export type ScheduleResponse = Schemas['ScheduleResponse']
 export type ScheduleItem = Schemas['ScheduleItem']
 export type ScheduleDuty = Schemas['ScheduleDuty']
 export type ScheduleLeg = Schemas['ScheduleLeg']
+export type ScheduleCrewmate = Schemas['ScheduleCrewmate']
 export type ScheduleAbsence = Schemas['ScheduleAbsence']
 export type ScheduleQuery = QueryOf<'/api/v1/me/schedule'>
 export type LimitsResponse = Schemas['LimitsResponse']

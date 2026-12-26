@@ -39,6 +39,19 @@ test('the crew member sees the month, the limits and downloads the calendar', as
 
   await page.getByRole('tab', { name: 'Agenda' }).click()
   await expect(page.getByTestId('duty-card')).toContainText('AD901')
+  // Rekan sepenerbangan (API v1.3.0, ADR 0002 butir 86): lima kursi lain, urut posisi, tanpa
+  // ad-1001 sendiri. Kursi selain kapten diisi kandidat layak, jadi namanya tidak dipatok.
+  const mates = page.getByTestId('duty-card').getByRole('list', { name: 'Rekan bertugas' })
+  const rows = mates.getByRole('listitem')
+  await expect(rows).toHaveCount(5)
+  expect((await rows.allTextContents()).map((r) => r.trim().split(' ·')[0])).toEqual([
+    'Kopilot',
+    'Purser',
+    'Pramugari/a',
+    'Pramugari/a',
+    'Pramugari/a',
+  ])
+  await expect(mates).not.toContainText('AD-1001')
   expect(await serious(page)).toEqual([])
 
   const [download] = await Promise.all([
