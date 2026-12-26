@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import {
   apiAs,
   createSwapPeriod,
@@ -7,7 +7,8 @@ import {
   scheduledPairings,
 } from '../support/api'
 import { serious } from '../support/a11y'
-import { freshPage, signIn } from '../support/auth'
+import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T7 (PRD frontend 15 dan 19): ad-1001 mengajukan tukar dari kartu duty, ad-1002 menerima,
 // scheduler menyetujui; jadwal keduanya tertukar dan keduanya menerima SWAP_DECIDED. Varian:
@@ -80,16 +81,14 @@ async function openInScheduler(page: Page) {
   return detail
 }
 
-test('a swap requested, accepted and approved changes both schedules', async ({ browser }) => {
-  const requester = await freshPage(browser)
+test('a swap requested, accepted and approved changes both schedules', async ({ freshPage }) => {
+  const requester = await freshPage()
   await requestSwapFromDutyCard(requester)
-  await requester.close()
 
-  const peer = await freshPage(browser)
+  const peer = await freshPage()
   await acceptAsPeer(peer)
-  await peer.close()
 
-  const scheduler = await freshPage(browser)
+  const scheduler = await freshPage()
   const detail = await openInScheduler(scheduler)
   expect(await serious(scheduler)).toEqual([])
   await detail.getByRole('button', { name: 'Setujui' }).click()
@@ -98,7 +97,6 @@ test('a swap requested, accepted and approved changes both schedules', async ({ 
     .getByRole('button', { name: 'Setujui' })
     .click()
   await expect(detail).toContainText('Disetujui')
-  await scheduler.close()
 
   expect(await scheduledPairings('ad-1001', MONTH)).toEqual([SECOND])
   expect(await scheduledPairings('ad-1002', MONTH)).toEqual([FIRST])
@@ -106,38 +104,33 @@ test('a swap requested, accepted and approved changes both schedules', async ({ 
     expect((await notificationsOf(user)).map((n) => n.type)).toContain('SWAP_DECIDED')
   }
 
-  const page = await freshPage(browser)
+  const page = await freshPage()
   await signIn(page, 'ad-1001')
   await page.goto(`/me?month=${MONTH}`)
   await page.getByRole('tab', { name: 'Agenda' }).click()
   await expect(page.getByTestId('duty-card')).toContainText(SECOND)
-  await page.close()
 })
 
-test('a rejected swap shows the scheduler reason to the requester', async ({ browser }) => {
-  const requester = await freshPage(browser)
+test('a rejected swap shows the scheduler reason to the requester', async ({ freshPage }) => {
+  const requester = await freshPage()
   await requestSwapFromDutyCard(requester)
-  await requester.close()
 
-  const peer = await freshPage(browser)
+  const peer = await freshPage()
   await acceptAsPeer(peer)
-  await peer.close()
 
-  const scheduler = await freshPage(browser)
+  const scheduler = await freshPage()
   const detail = await openInScheduler(scheduler)
   await detail.getByRole('button', { name: 'Tolak' }).click()
   const reject = scheduler.getByRole('dialog', { name: 'Tolak tukar jadwal' })
   await reject.getByLabel('Alasan penolakan').fill('Kapten cadangan belum tersedia')
   await reject.getByRole('button', { name: 'Tolak' }).click()
   await expect(detail).toContainText('Ditolak')
-  await scheduler.close()
 
-  const page = await freshPage(browser)
+  const page = await freshPage()
   await signIn(page, 'ad-1001')
   await page.goto('/me/swaps?tab=outgoing')
   const card = page.getByTestId('swap-card')
   await expect(card).toContainText('Ditolak')
   await expect(card).toContainText('Kapten cadangan belum tersedia')
-  await page.close()
   expect(await scheduledPairings('ad-1001', MONTH)).toEqual([FIRST])
 })

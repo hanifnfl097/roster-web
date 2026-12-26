@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
 import { apiAs, notificationsOf, resetDemoData } from '../support/api'
 import { noHorizontalScroll, serious } from '../support/a11y'
-import { freshPage, signIn } from '../support/auth'
+import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T6 bagian FM3 (PRD frontend 15 dan 19): kru mengajukan cuti lalu membatalkannya; scheduler
 // menolak pengajuan dengan alasan dan kru melihat alasannya. Rentang cuti di bulan tanpa tugas.
@@ -37,7 +37,7 @@ test('the crew member requests leave and cancels it', async ({ page }) => {
   await expect(row.getByRole('button', { name: 'Batalkan' })).toHaveCount(0)
 })
 
-test('the scheduler rejects with a reason and the crew member sees it', async ({ browser }) => {
+test('the scheduler rejects with a reason and the crew member sees it', async ({ freshPage }) => {
   const crew = await apiAs('ad-1002')
   await crew.post('/api/v1/leave-requests', {
     type: 'TRAINING',
@@ -47,7 +47,7 @@ test('the scheduler rejects with a reason and the crew member sees it', async ({
   })
   await crew.dispose()
 
-  const scheduler = await freshPage(browser)
+  const scheduler = await freshPage()
   await signIn(scheduler, 'scheduler1')
   await scheduler.goto('/leave')
   const table = scheduler.getByRole('table', { name: 'Antrean pengajuan cuti' })
@@ -68,15 +68,13 @@ test('the scheduler rejects with a reason and the crew member sees it', async ({
   await reject.getByRole('button', { name: 'Tolak' }).click()
   await expect(detail).toContainText('Ditolak')
   await expect(detail.getByRole('button', { name: 'Tolak' })).toHaveCount(0)
-  await scheduler.close()
 
-  const page = await freshPage(browser)
+  const page = await freshPage()
   await signIn(page, 'ad-1002')
   await page.goto('/me/leave')
   const own = page.getByRole('row').filter({ hasText: '5 Jul 2027' })
   await expect(own).toContainText('Ditolak')
   await expect(own).toContainText('Jadwal pelatihan bentrok dengan ujian simulator')
-  await page.close()
 
   const notes = await notificationsOf('ad-1002')
   expect(notes.map((n) => n.type)).toContain('LEAVE_DECIDED')

@@ -1,5 +1,12 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **Setelah v1.1.2** (26 Desember 2026, tanpa rilis, perilaku aplikasi tidak berubah): suite E2E dirapikan.
+>
+> - Tes kedua T5 kini mencari notifikasi "Perubahan jadwal pairing". Sebelumnya tes itu lulus berkat notifikasi
+>   terbit periode yang sama; serial mode membuat retry menjalankan ulang kedua tes T5.
+> - Fixture `freshPage` (`e2e/support/fixtures.ts`) menutup setiap konteks peramban saat teardown.
+> - Helper fixture API dan axe tidak lagi disalin per berkas, dan T8 mencocokkan nomor pegawai, bukan kelas CSS.
+
 > **v1.1.2** (26 Desember 2026) memberi label terlihat pada semua filter Select di halaman daftar, seperti Log audit,
 > Kru, Pelanggaran periode, dan Pengguna (ADR 0002 butir 67). Labelnya pendek tanpa awalan "Filter".
 

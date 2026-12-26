@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
 import { resetDemoData } from '../support/api'
+import { serious } from '../support/a11y'
 import { loginViaUi, logoutViaUi } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T1 (PRD frontend 19): login per peran, login salah, rute terlarang, keluar membersihkan sesi.
 test.beforeAll(async () => {
@@ -29,8 +29,7 @@ test('a wrong username and a wrong password show the same message', async ({ pag
   const unknownUser = await alert.innerText()
 
   await loginViaUi(page, 'scheduler2', 'salah-sekali-123')
-  await expect(alert).toBeVisible()
-  expect(await alert.innerText()).toBe(unknownUser)
+  await expect(alert).toHaveText(unknownUser)
   await expect(page).toHaveURL(/\/login$/)
 })
 
@@ -82,15 +81,10 @@ test('the login page and the app shell have no serious accessibility violations'
   page,
 }) => {
   await page.goto('/login')
-  const login = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-  expect(login.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
-    [],
-  )
+  await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeVisible()
+  expect(await serious(page)).toEqual([])
 
   await loginViaUi(page, 'scheduler1')
   await expect(page).toHaveURL(/\/roster$/)
-  const shell = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-  expect(shell.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
-    [],
-  )
+  expect(await serious(page)).toEqual([])
 })

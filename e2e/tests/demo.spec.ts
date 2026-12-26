@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
 import { apiAs, pairingByCode, periodByName, resetDemoData } from '../support/api'
 import { serious } from '../support/a11y'
-import { freshPage, signIn } from '../support/auth'
+import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // Skenario Demo (PRD frontend 19, ADR 0002): scheduler membuka periode seed 2027-01, menjalankan
 // auto-suggest dan menerima semua usulan, sehingga slot kosong berkurang. Pairing P2701-T7-1 yang
@@ -14,7 +14,7 @@ interface Summary {
 }
 
 test('the scheduler fills January with the solver, publishes it, and crew see it', async ({
-  browser,
+  freshPage,
 }) => {
   test.setTimeout(8 * 60_000)
   await resetDemoData()
@@ -24,7 +24,7 @@ test('the scheduler fills January with the solver, publishes it, and crew see it
   const emptyBefore = before.slots.required - before.slots.filled
   expect(emptyBefore).toBeGreaterThan(0)
 
-  const page = await freshPage(browser)
+  const page = await freshPage()
   await signIn(page, 'scheduler1')
   await page.goto(`/periods/${period.id}/roster`)
   await page.getByRole('button', { name: 'Auto-suggest' }).click()
@@ -94,12 +94,10 @@ test('the scheduler fills January with the solver, publishes it, and crew see it
     .getByRole('button', { name: 'Terbitkan', exact: true })
     .click()
   await expect(page.getByText('2027-01 diterbitkan.')).toBeVisible({ timeout: 30_000 })
-  await page.close()
 
-  const crew = await freshPage(browser)
+  const crew = await freshPage()
   await signIn(crew, 'ad-1003')
   await crew.goto('/me?month=2027-01')
   await crew.getByRole('tab', { name: 'Agenda' }).click()
   await expect(crew.getByTestId('duty-card').first()).toBeVisible()
-  await crew.close()
 })

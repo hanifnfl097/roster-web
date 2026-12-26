@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { apiAs, createSmallPeriod, resetDemoData } from '../support/api'
 import { e2eEnv } from '../support/env'
 import { assignDialog, pairingPanel } from '../support/roster'
+import { expect, test } from '../support/fixtures'
 
 // PRD frontend 22 (Kualitas): alur scheduler hanya dengan keyboard. Fokus dipindah dengan Tab dan
 // panah, aksi dengan Enter dan Spasi; tidak ada klik tetikus. Login, buka periode lewat menu,

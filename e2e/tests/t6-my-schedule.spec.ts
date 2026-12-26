@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { apiAs, createPublishedPeriod, resetDemoData } from '../support/api'
 import { noHorizontalScroll, serious } from '../support/a11y'
 import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T6 bagian FM2 (PRD frontend 19): jadwal dan sisa batas jam kru, unduhan .ics, tampilan ponsel
 // 375 px tanpa gulir mendatar, dan aksesibilitas /me serta /notifications.

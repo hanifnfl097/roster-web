@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // Waktu muat pada 4G tersimulasi (PRD frontend 22): login dan /me harus siap di bawah 3 detik, dan
 // pustaka grafik tidak terunduh di luar halaman laporan. Dilewati kecuali E2E_PERF=1, dan bermakna

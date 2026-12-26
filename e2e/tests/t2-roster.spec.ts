@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
 import { apiAs, pairingByCode, periodByName, resetDemoData } from '../support/api'
+import { serious } from '../support/a11y'
 import { signIn } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T2 (PRD frontend 19): roster periode seed, ringkasan, pelanggaran, Papan dan Daftar pairing.
 let periodId = ''
@@ -58,18 +58,14 @@ test('violations open from the roster and on their own page', async ({ page }) =
 })
 
 test('periods and roster have no serious accessibility violations', async ({ page }) => {
-  const serious = async () =>
-    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations.filter(
-      (v) => v.impact === 'serious' || v.impact === 'critical',
-    )
   await signIn(page, 'scheduler1')
   await page.goto('/periods')
   await expect(page.getByRole('table', { name: 'Daftar periode roster' })).toBeVisible()
-  expect(await serious()).toEqual([])
+  expect(await serious(page)).toEqual([])
   await page.goto(`/periods/${periodId}/roster`)
   await expect(page.getByRole('table', { name: 'Daftar pairing periode' })).toBeVisible()
-  expect(await serious()).toEqual([])
+  expect(await serious(page)).toEqual([])
   await page.goto(`/periods/${periodId}/roster?view=board`)
   await expect(page.getByRole('grid', { name: 'Papan kru' })).toBeVisible()
-  expect(await serious()).toEqual([])
+  expect(await serious(page)).toEqual([])
 })

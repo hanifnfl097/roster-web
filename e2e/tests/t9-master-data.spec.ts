@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { apiAs, createFreeFlightPeriod, resetDemoData } from '../support/api'
 import { noHorizontalScroll, serious } from '../support/a11y'
-import { freshPage, loginViaUi, signIn } from '../support/auth'
-import { e2eEnv } from '../support/env'
+import { signIn, signInAdmin } from '../support/auth'
+import { expect, test } from '../support/fixtures'
 
 // T9 (PRD frontend 13 dan 19): ADMIN menambah kru dan kredensialnya; scheduler menyusun pairing
 // dari dua penerbangan bebas, dan pairing yang tidak kembali ke base ditolak dengan alasannya.
@@ -17,11 +17,6 @@ test.beforeAll(async () => {
   await api.dispose()
 })
 
-async function signInAdmin(page: Page): Promise<void> {
-  await loginViaUi(page, e2eEnv.adminUser(), e2eEnv.adminPassword())
-  await expect(page).not.toHaveURL(/\/login/)
-}
-
 async function choose(
   page: Page,
   scope: ReturnType<Page['getByRole']>,
@@ -34,8 +29,8 @@ async function choose(
   await expect(page.locator('.p-select-overlay')).toHaveCount(0)
 }
 
-test('the admin adds a crew member and a credential', async ({ browser }) => {
-  const page = await freshPage(browser)
+test('the admin adds a crew member and a credential', async ({ freshPage }) => {
+  const page = await freshPage()
   await signInAdmin(page)
   await page.goto('/crew')
   await expect(page.getByRole('heading', { level: 1, name: 'Kru' })).toBeVisible()
@@ -66,7 +61,6 @@ test('the admin adds a crew member and a credential', async ({ browser }) => {
   await expect(table.getByRole('row').filter({ hasText: 'Medis' })).toContainText('hari lagi')
   expect(await serious(page)).toEqual([])
   await noHorizontalScroll(page)
-  await page.close()
 })
 
 test('the scheduler builds a pairing from two free flights', async ({ page }) => {
@@ -108,8 +102,8 @@ test('a pairing that does not return to base is refused with its reason', async 
   expect(await serious(page)).toEqual([])
 })
 
-test('master data pages pass axe for the scheduler and the admin', async ({ browser }) => {
-  const scheduler = await freshPage(browser)
+test('master data pages pass axe for the scheduler and the admin', async ({ freshPage }) => {
+  const scheduler = await freshPage()
   await signIn(scheduler, 'scheduler1')
   for (const path of [`/flights?period=${periodId}`, '/reference', '/crew']) {
     await scheduler.goto(path)
@@ -120,12 +114,10 @@ test('master data pages pass axe for the scheduler and the admin', async ({ brow
   await scheduler.getByRole('table', { name: 'Daftar kru' }).getByRole('link').first().click()
   await expect(scheduler.getByRole('tablist')).toBeVisible()
   expect(await serious(scheduler), '/crew/:id').toEqual([])
-  await scheduler.close()
 
-  const admin = await freshPage(browser)
+  const admin = await freshPage()
   await signInAdmin(admin)
   await admin.goto('/users')
   await expect(admin.getByRole('table', { name: 'Daftar pengguna' })).toBeVisible()
   expect(await serious(admin), '/users').toEqual([])
-  await admin.close()
 })

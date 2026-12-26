@@ -1,13 +1,17 @@
-import { expect, test } from '@playwright/test'
 import { apiAs, createPublishedPeriod, notificationsOf, resetDemoData } from '../support/api'
 import { signIn } from '../support/auth'
 import { assignDialog, pairingPanel, pickCandidate } from '../support/roster'
+import { expect, test } from '../support/fixtures'
 
 // T5 (PRD frontend 19): scheduler mengganti AD-1001 di periode yang sudah terbit. Alasan wajib
 // (kurang dari 5 karakter ditolak), AD-1001 menerima ASSIGNMENT_CHANGED, dan log audit mencatat
 // perubahannya. Periode dari fixture API (ADR 0002 butir 15).
 let periodId = ''
 let rosterUrl = ''
+
+// Tes kedua membaca notifikasi yang dibuat tes pertama. Mode serial membuat retry menjalankan
+// ulang keduanya; tanpa itu retry hanya menjalankan tes kedua setelah data direset.
+test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async () => {
   await resetDemoData()
@@ -68,14 +72,18 @@ test('replacing a crew member in a published period needs a reason and notifies 
 test('the replaced crew member sees the change in the notifications page', async ({ page }) => {
   await signIn(page, 'ad-1001')
   await page.goto('/notifications?unread=true')
-  const items = page.getByTestId('notification-item')
-  await expect(items.first()).toBeVisible()
-  const count = await items.count()
-  await items.first().click()
+  // ad-1001 juga punya ROSTER_PUBLISHED periode yang sama (dari fixture), dengan tautan yang sama;
+  // karena itu item dicari dari judul ASSIGNMENT_CHANGED, bukan item pertama.
+  const change = page
+    .getByTestId('notification-item')
+    .filter({ hasText: 'Perubahan jadwal pairing P2702-001' })
+  await expect(change).toHaveCount(1)
+  await change.click()
   await expect(page).toHaveURL(/\/me\?month=2027-03/)
 
   await page.goto('/notifications?unread=true')
-  await expect(page.getByTestId('notification-item')).toHaveCount(count - 1)
+  await expect(page.getByTestId('notification-item').first()).toBeVisible()
+  await expect(change).toHaveCount(0)
   await page.getByRole('button', { name: 'Tandai semua dibaca' }).click()
   await expect(page.getByText('Tidak ada notifikasi yang belum dibaca.')).toBeVisible()
   await expect(page.getByTestId('notification-bell')).toHaveAttribute('aria-label', 'Notifikasi')
