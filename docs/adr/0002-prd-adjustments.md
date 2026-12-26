@@ -242,6 +242,14 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     saat kalender terbuka hanya menutup kalender, bukan dialog (perilaku bawaan DatePicker 4.5.5, dijaga tes).
     Input jam tetap bawaan peramban. Dijaga `DateField.test.ts`, `time.test.ts`, dan `a11y-visual.spec.ts`.
 
+## v1.2.1 (kode pendek di kalender kru)
+
+70. **Sel kalender bulanan kru menampilkan kode pairing pendek** (`P2701-T1-2` menjadi `T1-2`), sama dengan Papan
+    kru. Dengan teks kecil 14 px (butir 68), kode lengkap terpotong menjadi "P2…" di sel 375 px; awalan periode
+    hanya mengulang bulan di judul kalender. `shortPairingCode` pindah ke `src/shared/util/pairingCode.ts` agar
+    dipakai kedua fitur. Kode lengkap tetap ada di `aria-label` sel, petunjuk kursor (`title`), lembar rincian hari,
+    dan tab Agenda. Dijaga `me.test.ts` dan `e2e/tests/t6-my-schedule.spec.ts` (kode utuh di sel 375 px).
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

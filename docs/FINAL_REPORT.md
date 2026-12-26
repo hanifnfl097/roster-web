@@ -1,5 +1,9 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.2.1** (26 Desember 2026): sel kalender bulanan kru menampilkan kode pairing pendek (`T1-2`, bukan
+> `P2701-T1-2`), sehingga terbaca utuh di layar 375 px (ADR 0002 butir 70). Kode lengkap tetap ada di label
+> aksesibel, petunjuk kursor, dan rincian hari.
+
 > **v1.2.0** (26 Desember 2026) membawa dua perubahan (ADR 0002 butir 68 dan 69):
 >
 > - Teks dasar akun kru kini 16 px di semua lebar layar, termasuk di dialog. Teks kecil naik ke 14 px. Scheduler

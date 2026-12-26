@@ -153,8 +153,12 @@ describe('MyScheduleView', () => {
     await expectDefined(tabs[1]).trigger('click')
     await until(() => wrapper.find('[data-testid="calendar-cell-2027-02-10"]').exists())
     const cell = wrapper.find('[data-testid="calendar-cell-2027-02-10"]')
-    expect(cell.text()).toContain('P2702-001')
+    // Sel memakai kode pendek seperti Papan kru (ADR 0002 butir 70); kode lengkap tetap di label
+    // aksesibel dan petunjuk kursor.
+    expect(cell.find('.code').text()).toBe('001')
+    expect(cell.text()).not.toContain('P2702-001')
     expect(cell.attributes('aria-label')).toContain('P2702-001')
+    expect(cell.find('.code').attributes('title')).toBe('P2702-001')
     expect(wrapper.find('[data-testid="calendar-cell-2027-02-21"]').text()).toContain('CT')
 
     // Memilih hari menjadi asOf kartu batas jam dan membuka rincian.

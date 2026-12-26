@@ -8,7 +8,7 @@ import type {
 } from '@/api/types'
 import { POSITION_ORDER } from '@/shared/util/domainLabels'
 import { worstSeverity } from '@/shared/util/violations'
-import { shortPairingCode } from './pairingRows'
+import { shortPairingCode } from '@/shared/util/pairingCode'
 
 /**
  * Matriks Papan kru (PRD frontend 11): baris kru per posisi, kolom tanggal WIB. Fungsi murni;

@@ -25,7 +25,8 @@ test('the crew member sees the month, the limits and downloads the calendar', as
   ).toBeVisible()
 
   const cell = page.getByTestId('calendar-cell-2027-04-10')
-  await expect(cell).toContainText('P2702-001')
+  await expect(cell).toContainText('001')
+  await expect(cell).toHaveAttribute('aria-label', /P2702-001/)
   await cell.click()
   const sheet = page.getByTestId('day-sheet')
   await expect(sheet.getByTestId('duty-card')).toContainText('CGK → SUB → CGK')
@@ -62,6 +63,13 @@ test.describe('phone', () => {
     await expect(page.getByRole('tab', { name: 'Agenda', selected: true })).toBeVisible()
     await expect(page.getByTestId('duty-card')).toBeVisible()
     await noHorizontalScroll(page)
+
+    // Kalender bulan di 375 px: kode pairing pendek muat utuh di sel (ADR 0002 butir 70).
+    await page.getByRole('tab', { name: 'Kalender' }).click()
+    const code = page.getByTestId('calendar-cell-2027-04-10').locator('.code')
+    await expect(code).toHaveText('001')
+    expect(await code.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.getByRole('tab', { name: 'Agenda' }).click()
 
     await page.getByRole('button', { name: 'Buka menu navigasi' }).click()
     const drawer = page.getByRole('dialog', { name: 'Navigasi utama' })
