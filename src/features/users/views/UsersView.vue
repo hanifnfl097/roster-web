@@ -62,22 +62,28 @@ function roleLabel(value: UserResponse['role']): string {
       <Button :label="t('users.add')" icon="pi pi-plus" @click="openForm(null)" />
     </header>
     <div class="list-filters">
-      <Select
-        v-model="role"
-        input-id="users-role"
-        :aria-label="t('users.roleFilter')"
-        :options="roleOptions"
-        option-label="label"
-        option-value="value"
-      />
-      <Select
-        v-model="enabled"
-        input-id="users-enabled"
-        :aria-label="t('users.stateFilter')"
-        :options="enabledOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="users-role-label" for="users-role">{{ t('users.roleFilter') }}</label>
+        <Select
+          v-model="role"
+          input-id="users-role"
+          aria-labelledby="users-role-label"
+          :options="roleOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="users-enabled-label" for="users-enabled">{{ t('users.stateFilter') }}</label>
+        <Select
+          v-model="enabled"
+          input-id="users-enabled"
+          aria-labelledby="users-enabled-label"
+          :options="enabledOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
     </div>
     <PagedTable
       :value="list.data.value?.content ?? []"

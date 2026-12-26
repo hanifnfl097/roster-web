@@ -96,38 +96,56 @@ function open(violation: Violation): void {
     </header>
 
     <div class="filters" role="group" :aria-label="t('rosterUi.list.filters')">
-      <Select
-        :model-value="severity"
-        :options="severityOptions"
-        option-label="label"
-        option-value="value"
-        show-clear
-        :placeholder="t('rosterUi.violations.severity')"
-        :aria-label="t('rosterUi.violations.severity')"
-        @update:model-value="setQuery({ severity: $event ?? undefined })"
-      />
-      <Select
-        :model-value="code"
-        :options="codeOptions"
-        option-label="label"
-        option-value="value"
-        show-clear
-        filter
-        :placeholder="t('rosterUi.violations.code')"
-        :aria-label="t('rosterUi.violations.code')"
-        @update:model-value="setQuery({ code: $event ?? undefined })"
-      />
-      <Select
-        :model-value="crewId"
-        :options="crewOptions"
-        option-label="label"
-        option-value="value"
-        show-clear
-        filter
-        :placeholder="t('rosterUi.violations.crew')"
-        :aria-label="t('rosterUi.violations.crew')"
-        @update:model-value="setQuery({ crew: $event ?? undefined })"
-      />
+      <span class="filter-field">
+        <label id="violations-severity-label" for="violations-severity">{{
+          t('rosterUi.violations.severity')
+        }}</label>
+        <Select
+          :model-value="severity"
+          input-id="violations-severity"
+          aria-labelledby="violations-severity-label"
+          :options="severityOptions"
+          option-label="label"
+          option-value="value"
+          show-clear
+          :placeholder="t('rosterUi.list.all')"
+          @update:model-value="setQuery({ severity: $event ?? undefined })"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="violations-code-label" for="violations-code">{{
+          t('rosterUi.violations.code')
+        }}</label>
+        <Select
+          :model-value="code"
+          input-id="violations-code"
+          aria-labelledby="violations-code-label"
+          :options="codeOptions"
+          option-label="label"
+          option-value="value"
+          show-clear
+          filter
+          :placeholder="t('rosterUi.list.all')"
+          @update:model-value="setQuery({ code: $event ?? undefined })"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="violations-crew-label" for="violations-crew">{{
+          t('rosterUi.violations.crew')
+        }}</label>
+        <Select
+          :model-value="crewId"
+          input-id="violations-crew"
+          aria-labelledby="violations-crew-label"
+          :options="crewOptions"
+          option-label="label"
+          option-value="value"
+          show-clear
+          filter
+          :placeholder="t('rosterUi.list.all')"
+          @update:model-value="setQuery({ crew: $event ?? undefined })"
+        />
+      </span>
       <span v-if="filtered.data.value" class="muted tabular">{{
         t('violations.counts', {
           errors: filtered.data.value.errors ?? 0,
@@ -172,7 +190,7 @@ function open(violation: Violation): void {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   gap: var(--space-3);
 }
 

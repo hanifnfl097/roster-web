@@ -93,14 +93,19 @@ function open(row: SwapRequestResponse): void {
       <h1 tabindex="-1" data-page-heading>{{ t('pages.swaps') }}</h1>
     </header>
     <div class="filters">
-      <Select
-        v-model="status"
-        input-id="swap-inbox-status"
-        :aria-label="t('swaps.statusFilter')"
-        :options="statusOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="swap-inbox-status-label" for="swap-inbox-status">{{
+          t('swaps.statusFilter')
+        }}</label>
+        <Select
+          v-model="status"
+          input-id="swap-inbox-status"
+          aria-labelledby="swap-inbox-status-label"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
     </div>
     <PagedTable
       :value="rows"
@@ -183,6 +188,7 @@ function open(row: SwapRequestResponse): void {
 .filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: end;
   gap: var(--space-3);
 }
 

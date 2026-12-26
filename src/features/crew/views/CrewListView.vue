@@ -104,30 +104,45 @@ const createOpen = ref(false)
         <label for="crew-search">{{ t('crew.search') }}</label>
         <InputText id="crew-search" v-model="search" type="search" />
       </div>
-      <Select
-        v-model="status"
-        input-id="crew-filter-status"
-        :aria-label="t('crew.statusFilter')"
-        :options="statusOptions"
-        option-label="label"
-        option-value="value"
-      />
-      <Select
-        v-model="group"
-        input-id="crew-filter-group"
-        :aria-label="t('crew.groupFilter')"
-        :options="groupOptions"
-        option-label="label"
-        option-value="value"
-      />
-      <Select
-        v-model="position"
-        input-id="crew-filter-position"
-        :aria-label="t('crew.positionFilter')"
-        :options="positionOptions"
-        option-label="label"
-        option-value="value"
-      />
+      <span class="filter-field">
+        <label id="crew-filter-status-label" for="crew-filter-status">{{
+          t('crew.statusFilter')
+        }}</label>
+        <Select
+          v-model="status"
+          input-id="crew-filter-status"
+          aria-labelledby="crew-filter-status-label"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="crew-filter-group-label" for="crew-filter-group">{{
+          t('crew.groupFilter')
+        }}</label>
+        <Select
+          v-model="group"
+          input-id="crew-filter-group"
+          aria-labelledby="crew-filter-group-label"
+          :options="groupOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="crew-filter-position-label" for="crew-filter-position">{{
+          t('crew.positionFilter')
+        }}</label>
+        <Select
+          v-model="position"
+          input-id="crew-filter-position"
+          aria-labelledby="crew-filter-position-label"
+          :options="positionOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
     </div>
     <PagedTable
       :value="rows"

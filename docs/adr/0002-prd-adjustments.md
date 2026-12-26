@@ -215,6 +215,16 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     catatan minimal 12 px (aturan global `small` di `base.css`, karena bawaan peramban menghasilkan 11,7 px untuk teks
     bantuan dan galat form).
 
+## v1.1.2 (label filter halaman daftar)
+
+67. **Semua filter Select di halaman daftar punya label terlihat** (Log audit, Kru, Penerbangan, Kotak masuk cuti,
+    Cuti saya, Beban kerja, Pelanggaran periode, Kotak masuk tukar jadwal, Pengguna). Setiap filter dibungkus
+    `.filter-field` dengan `<label for>` dan Select memakai `aria-labelledby`, menggantikan `aria-label` yang tak
+    terlihat; placeholder bukan label. PrimeVue tetap mengisi `aria-label` kombobox dengan opsi terpilih, tetapi
+    `aria-labelledby` didahulukan, jadi nama aksesibelnya teks label. Teks label dipendekkan tanpa awalan "Filter"
+    ("Status", bukan "Filter status"), karena filter sudah berada dalam satu grup. Dijaga
+    `src/app/filterLabels.test.ts` dan `e2e/tests/a11y-visual.spec.ts`, termasuk kontrol tiap baris filter Log audit yang rata bawah (baris boleh melipat bila font lebih lebar).
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

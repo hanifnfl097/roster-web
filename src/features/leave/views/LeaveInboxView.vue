@@ -130,27 +130,37 @@ function open(row: LeaveRequestResponse): void {
       <h1 tabindex="-1" data-page-heading>{{ t('pages.leave') }}</h1>
     </header>
     <div class="filters">
-      <Select
-        v-model="status"
-        input-id="leave-inbox-status"
-        :aria-label="t('leave.statusFilter')"
-        :options="statusOptions"
-        option-label="label"
-        option-value="value"
-      />
-      <Select
-        v-model="crewId"
-        input-id="leave-inbox-crew"
-        :aria-label="t('leave.crewFilter')"
-        :placeholder="t('leave.allCrew')"
-        :options="crewOptions"
-        option-label="label"
-        option-value="value"
-        :loading="directory.query.isPending.value"
-        filter
-        :pt="{ pcFilter: { root: { 'aria-label': t('leave.crewSearch') } } }"
-        show-clear
-      />
+      <span class="filter-field">
+        <label id="leave-inbox-status-label" for="leave-inbox-status">{{
+          t('leave.statusFilter')
+        }}</label>
+        <Select
+          v-model="status"
+          input-id="leave-inbox-status"
+          aria-labelledby="leave-inbox-status-label"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </span>
+      <span class="filter-field">
+        <label id="leave-inbox-crew-label" for="leave-inbox-crew">{{
+          t('leave.crewFilter')
+        }}</label>
+        <Select
+          v-model="crewId"
+          input-id="leave-inbox-crew"
+          aria-labelledby="leave-inbox-crew-label"
+          :placeholder="t('leave.allCrew')"
+          :options="crewOptions"
+          option-label="label"
+          option-value="value"
+          :loading="directory.query.isPending.value"
+          filter
+          :pt="{ pcFilter: { root: { 'aria-label': t('leave.crewSearch') } } }"
+          show-clear
+        />
+      </span>
       <div class="date">
         <label for="leave-inbox-from">{{ t('leave.from') }}</label>
         <InputText id="leave-inbox-from" v-model="from" type="date" />

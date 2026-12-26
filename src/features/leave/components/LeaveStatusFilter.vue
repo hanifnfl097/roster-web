@@ -25,12 +25,17 @@ const selected = computed<string>({
 </script>
 
 <template>
-  <Select
-    v-model="selected"
-    input-id="leave-status-filter"
-    :aria-label="t('leave.statusFilter')"
-    :options="options"
-    option-label="label"
-    option-value="value"
-  />
+  <span class="filter-field">
+    <label id="leave-status-filter-label" for="leave-status-filter">{{
+      t('leave.statusFilter')
+    }}</label>
+    <Select
+      v-model="selected"
+      input-id="leave-status-filter"
+      aria-labelledby="leave-status-filter-label"
+      :options="options"
+      option-label="label"
+      option-value="value"
+    />
+  </span>
 </template>

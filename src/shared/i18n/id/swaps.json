@@ -58,7 +58,7 @@
   "cancelConfirm": "Batalkan permintaan",
   "cancelled": "Permintaan dibatalkan.",
   "allStatuses": "Semua status",
-  "statusFilter": "Filter status",
+  "statusFilter": "Status",
   "inboxTableLabel": "Antrean tukar jadwal",
   "inboxEmpty": "Tidak ada permintaan",
   "inboxEmptyBody": "Tidak ada permintaan tukar yang cocok dengan filter.",
