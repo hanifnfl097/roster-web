@@ -7,7 +7,6 @@ import {
   filterPairingRows,
   indexById,
   routeOf,
-  shortPairingCode,
   type PairingRowLookups,
 } from './pairingRows'
 import { pickRosterPeriod } from './pickRosterPeriod'
@@ -112,14 +111,7 @@ describe('filterPairingRows', () => {
   })
 })
 
-describe('shortPairingCode and pickRosterPeriod', () => {
-  it('drops the period prefix', () => {
-    expect(shortPairingCode('P2701-014')).toBe('014')
-    expect(shortPairingCode('P2701-T1-6')).toBe('T1-6')
-    expect(shortPairingCode('X')).toBe('X')
-    expect(shortPairingCode('X-')).toBe('X-')
-  })
-
+describe('pickRosterPeriod', () => {
   it('prefers the latest DRAFT period, then the latest period', () => {
     const jan = makePeriod({ id: uuid(1), startDate: '2027-01-01', status: 'PUBLISHED' })
     const feb = makePeriod({ id: uuid(2), startDate: '2027-02-01', status: 'DRAFT' })

@@ -3,6 +3,7 @@ import Drawer from 'primevue/drawer'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ABSENCE_LABEL_KEYS, ABSENCE_SHORT_KEYS } from '@/shared/util/domainLabels'
+import { shortPairingCode } from '@/shared/util/pairingCode'
 import { formatDay, formatMonth } from '@/shared/util/time'
 import type { AgendaDay, CalendarCell } from '../model/buildAgenda'
 import AbsenceCard from './AbsenceCard.vue'
@@ -88,9 +89,13 @@ function open(cell: CalendarCell): void {
               @click="open(cell)"
             >
               <span class="num">{{ Number(cell.date.slice(8)) }}</span>
-              <span v-for="duty in cell.duties" :key="duty.key" class="code">{{
-                duty.pairingCode
-              }}</span>
+              <span
+                v-for="duty in cell.duties"
+                :key="duty.key"
+                class="code"
+                :title="duty.pairingCode"
+                >{{ shortPairingCode(duty.pairingCode) }}</span
+              >
               <span v-for="(type, j) in cell.absenceTypes" :key="j" class="abs">{{
                 type ? t(ABSENCE_SHORT_KEYS[type]) : '—'
               }}</span>

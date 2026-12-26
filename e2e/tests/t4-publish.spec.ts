@@ -87,7 +87,8 @@ test('the scheduler publishes after fixing; the crew member gets the notificatio
   ])
     await expect(limits.getByRole('heading', { name: label })).toBeVisible()
   // Layar lebar membuka tab Kalender; tab Agenda memuat data yang sama.
-  await expect(crew.getByTestId('calendar-cell-2027-02-10')).toContainText('P2702-001')
+  // Sel kalender memakai kode pendek (P2702-001 → 001); kode lengkap ada di kartu duty Agenda.
+  await expect(crew.getByTestId('calendar-cell-2027-02-10')).toContainText('001')
   await crew.getByRole('tab', { name: 'Agenda' }).click()
   await expect(crew.getByTestId('duty-card').filter({ hasText: 'P2702-001' })).toBeVisible()
   await expect(bell).toHaveAttribute('aria-label', 'Notifikasi')
