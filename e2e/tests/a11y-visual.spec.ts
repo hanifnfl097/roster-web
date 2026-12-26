@@ -90,8 +90,8 @@ test('the error count button is at least 24 px and panel text at least 12 px', a
   expect(tiny).toEqual([])
 })
 
-// v1.1.2 (ADR 0002 butir 67): filter Select di halaman daftar punya label terlihat, dan baris
-// filter Log audit rata bawah dengan isian berlabel di sebelahnya.
+// v1.1.2 (ADR 0002 butir 67): filter Select di halaman daftar punya label terlihat, dan kontrol
+// dalam satu baris filter Log audit tetap rata bawah.
 test('list filters have visible labels and the audit filter row lines up', async ({ browser }) => {
   const page = await pageAs(browser, 'scheduler1', 1366)
   const api = await apiAs('scheduler1')
@@ -113,13 +113,31 @@ test('list filters have visible labels and the audit filter row lines up', async
     }
   }
 
+  // Baris filter boleh melipat (flex-wrap) bila font lebih lebar, misalnya di runner Linux; yang
+  // dijaga adalah kontrol dalam satu baris tetap rata bawah.
   await page.goto('/audit')
   await expect(page.locator('#audit-actor')).toBeVisible()
-  const bottoms = await page
+  const boxes = await page
     .locator('.list-filters .p-select, .list-filters input')
-    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom))
-  expect(bottoms.length).toBeGreaterThanOrEqual(6)
-  expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2)
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom }
+      }),
+    )
+  expect(boxes.length).toBeGreaterThanOrEqual(6)
+  const rows: { top: number; bottom: number }[][] = []
+  for (const box of [...boxes].sort((a, b) => a.top - b.top)) {
+    const row = rows.find((r) =>
+      r.some((other) => box.top < other.bottom && other.top < box.bottom),
+    )
+    if (row) row.push(box)
+    else rows.push([box])
+  }
+  for (const row of rows) {
+    const bottoms = row.map((b) => b.bottom)
+    expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2)
+  }
 
   const admin = await pageAs(browser, 'admin', 1366)
   await admin.goto('/users')

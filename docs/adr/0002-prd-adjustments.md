@@ -223,7 +223,7 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     terlihat; placeholder bukan label. PrimeVue tetap mengisi `aria-label` kombobox dengan opsi terpilih, tetapi
     `aria-labelledby` didahulukan, jadi nama aksesibelnya teks label. Teks label dipendekkan tanpa awalan "Filter"
     ("Status", bukan "Filter status"), karena filter sudah berada dalam satu grup. Dijaga
-    `src/app/filterLabels.test.ts` dan `e2e/tests/a11y-visual.spec.ts`, termasuk baris filter Log audit yang rata bawah.
+    `src/app/filterLabels.test.ts` dan `e2e/tests/a11y-visual.spec.ts`, termasuk kontrol tiap baris filter Log audit yang rata bawah (baris boleh melipat bila font lebih lebar).
 
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
