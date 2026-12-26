@@ -43,6 +43,10 @@ const scheduleFeb: ScheduleResponse = {
       pairingCode: 'P2702-001',
       periodId: feb.id,
       position: 'CAPTAIN',
+      crewmates: [
+        { position: 'FIRST_OFFICER', employeeNo: 'AD-1101', fullName: 'Rani Siregar' },
+        { position: 'PURSER', employeeNo: 'AD-1201', fullName: 'Dimas Lubis' },
+      ],
       duties: [
         {
           dutyNo: 1,
@@ -147,6 +151,12 @@ describe('MyScheduleView', () => {
     expect(card.text()).toContain('CGK → SUB → CGK')
     expect(card.text()).toContain('Kapten')
     expect(card.text()).toContain('08:00')
+    // Rekan sepenerbangan (kontrak v1.3.0, ADR 0002 butir 86): posisi, nama, nomor.
+    const mates = card.find('ul[aria-label="Rekan bertugas"]')
+    expect(mates.findAll('li').map((li) => li.text().replace(/\s+/g, ' ').trim())).toEqual([
+      'Kopilot · Rani Siregar · AD-1101',
+      'Purser · Dimas Lubis · AD-1201',
+    ])
     expect(wrapper.find('[data-testid="absence-card"]').text()).toContain('Cuti tahunan')
 
     const tabs = wrapper.findAll('[role="tab"]')

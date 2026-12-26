@@ -39,6 +39,17 @@ const swap = inject(SWAP_ACTION, null)
         </span>
       </li>
     </ul>
+    <section v-if="duty.crewmates.length" class="crewmates">
+      <p class="crewmates-title" aria-hidden="true">{{ t('me.crewmates') }}</p>
+      <ul :aria-label="t('me.crewmates')">
+        <li v-for="mate in duty.crewmates" :key="mate.employeeNo">
+          <template v-if="mate.position">
+            <span class="mate-position">{{ t(POSITION_LABEL_KEYS[mate.position]) }}</span> ·
+          </template>
+          {{ mate.fullName }} · <span class="muted">{{ mate.employeeNo }}</span>
+        </li>
+      </ul>
+    </section>
     <p class="badges">
       <span class="badge">{{ t('me.fdp') }} <DurationText :minutes="duty.fdpMinutes" /></span>
       <span class="badge">{{ t('me.flight') }} <DurationText :minutes="duty.flightMinutes" /></span>
@@ -118,6 +129,35 @@ const swap = inject(SWAP_ACTION, null)
 }
 
 .flight-no {
+  font-weight: 600;
+}
+
+.crewmates {
+  display: grid;
+  gap: 2px;
+}
+
+.crewmates-title {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.crewmates ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.crewmates li {
+  overflow-wrap: anywhere;
+}
+
+.mate-position {
   font-weight: 600;
 }
 

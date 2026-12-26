@@ -2528,6 +2528,17 @@ export interface components {
              */
             type?: "ANNUAL_LEAVE" | "SICK" | "TRAINING" | "OTHER";
         };
+        ScheduleCrewmate: {
+            /** @example AD-1001 */
+            employeeNo?: string;
+            /** @example Fitri Nasution */
+            fullName?: string;
+            /**
+             * @example CAPTAIN
+             * @enum {string}
+             */
+            position?: "CAPTAIN" | "FIRST_OFFICER" | "PURSER" | "FLIGHT_ATTENDANT";
+        };
         ScheduleDuty: {
             /**
              * Format: int32
@@ -2556,6 +2567,8 @@ export interface components {
              * @description Penugasan kru ini; dipakai sebagai requesterAssignmentId tukar jadwal
              */
             assignmentId?: string;
+            /** @description Rekan lain di pairing ini (tanpa kru yang jadwalnya diminta), urut posisi lalu nomor pegawai (v1.3.0, ADR 0002 butir 86) */
+            crewmates?: components["schemas"]["ScheduleCrewmate"][];
             duties?: components["schemas"]["ScheduleDuty"][];
             /** @example P2701-014 */
             pairingCode?: string;

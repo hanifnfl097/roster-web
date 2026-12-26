@@ -1,7 +1,7 @@
 # Pertanyaan kontrak
 
 Perbedaan antara PRD frontend dan kontrak backend (`contract/openapi.json`, `contract/CONTRACT.md`, kini
-tag v1.2.0). Kontrak menang; butir terbuka dijawab pemilik proyek sebelum milestone yang memakainya.
+tag v1.3.0). Kontrak menang; butir terbuka dijawab pemilik proyek sebelum milestone yang memakainya.
 
 | #   | Topik                                   | PRD frontend                          | Kontrak                                                                                                                                              | Status                                                                             |
 | --- | --------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
