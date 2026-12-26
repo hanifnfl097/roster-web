@@ -1,5 +1,12 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.2.0** (26 Desember 2026) membawa dua perubahan (ADR 0002 butir 68 dan 69):
+>
+> - Teks dasar akun kru kini 16 px di semua lebar layar, termasuk di dialog. Teks kecil naik ke 14 px. Scheduler
+>   dan admin tetap 14 px.
+> - Semua input tanggal memakai pemilih tanggal berbahasa Indonesia (dd/mm/yyyy, minggu dimulai Senin). Nilai yang
+>   dikirim ke API tetap `YYYY-MM-DD`.
+
 > **Setelah v1.1.2** (26 Desember 2026, tanpa rilis, perilaku aplikasi tidak berubah): suite E2E dirapikan.
 >
 > - Tes kedua T5 kini mencari notifikasi "Perubahan jadwal pairing". Sebelumnya tes itu lulus berkat notifikasi

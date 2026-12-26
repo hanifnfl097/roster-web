@@ -9,6 +9,7 @@ import type { AuditEvent, AuditQuery } from '@/api/types'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PagedTable from '@/shared/components/PagedTable.vue'
 import TimeText from '@/shared/components/TimeText.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { usePeriodList } from '@/shared/composables/usePeriodList'
 import { usePermissions } from '@/shared/composables/usePermissions'
 import { useRouteFilters } from '@/shared/composables/useRouteFilters'
@@ -136,11 +137,11 @@ function label(key: string | null, fallback: string | undefined): string {
       </span>
       <span class="filter-field">
         <label for="audit-from">{{ t('audit.from') }}</label>
-        <InputText id="audit-from" v-model="from" type="date" />
+        <DateField id="audit-from" v-model="from" />
       </span>
       <span class="filter-field">
         <label for="audit-to">{{ t('audit.to') }}</label>
-        <InputText id="audit-to" v-model="to" type="date" />
+        <DateField id="audit-to" v-model="to" />
       </span>
       <span class="filter-field">
         <label id="audit-order-label" for="audit-order">{{ t('audit.order') }}</label>

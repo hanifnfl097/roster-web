@@ -4,9 +4,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterView } from 'vue-router'
 import { useSessionStore } from '@/shared/session'
+import { syncDocumentRole } from './documentRole'
 
 const { t } = useI18n()
 const store = useSessionStore()
+syncDocumentRole(store)
 const booting = computed(() => store.status === 'unknown' || store.status === 'restoring')
 </script>
 

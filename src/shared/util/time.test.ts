@@ -12,11 +12,13 @@ import {
   formatDay,
   formatMonth,
   formatTime,
+  isoDateToPickerDate,
   isSameDayWib,
   isWeekendWib,
   lastDayTouchedWib,
   minutesToDuration,
   nowIso,
+  pickerDateToIsoDate,
   startOfMonthWib,
   toWibDate,
   utcIsoToWibParts,
@@ -156,5 +158,32 @@ describe('time (PRD frontend 18)', () => {
     // Jumat 5 Feb 17:30Z = Sabtu 6 Feb 00:30 WIB.
     expect(isWeekendWib('2027-02-05T17:30:00Z')).toBe(true)
     expect(dayHeaderWib('2027-02-05')).toEqual({ day: '5', weekday: 'Jum' })
+  })
+})
+
+describe('date picker conversion (DateField)', () => {
+  it('turns a YYYY-MM-DD string into a local calendar date and back', () => {
+    const date = isoDateToPickerDate('2027-06-14')
+    expect([date?.getFullYear(), date?.getMonth(), date?.getDate()]).toEqual([2027, 5, 14])
+    expect(date?.getHours()).toBe(0)
+    expect(pickerDateToIsoDate(date)).toBe('2027-06-14')
+  })
+
+  it('keeps the calendar day whatever the time of day the picker returns', () => {
+    const late = isoDateToPickerDate('2027-12-31')
+    late?.setHours(23, 59)
+    expect(pickerDateToIsoDate(late)).toBe('2027-12-31')
+    const early = isoDateToPickerDate('2027-01-01')
+    early?.setHours(0, 1)
+    expect(pickerDateToIsoDate(early)).toBe('2027-01-01')
+  })
+
+  it('maps empty and invalid values to an empty field', () => {
+    expect(isoDateToPickerDate('')).toBeNull()
+    expect(isoDateToPickerDate(null)).toBeNull()
+    expect(isoDateToPickerDate('14/06/2027')).toBeNull()
+    expect(isoDateToPickerDate('2027-02-30')).toBeNull()
+    expect(pickerDateToIsoDate(null)).toBe('')
+    expect(pickerDateToIsoDate(undefined)).toBe('')
   })
 })

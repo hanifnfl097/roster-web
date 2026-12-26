@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PagedTable from '@/shared/components/PagedTable.vue'
 import TimeText from '@/shared/components/TimeText.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { toWibDate } from '@/shared/util/time'
 import { filterPairingRows, type PairingRow, type PairingRowFilter } from '../model/pairingRows'
 
@@ -97,19 +97,17 @@ function rowClass(row: PairingRow): string | undefined {
       </span>
       <span class="filter-field">
         <label for="filter-from">{{ t('rosterUi.list.fromDate') }}</label>
-        <InputText
+        <DateField
           id="filter-from"
           :model-value="filter.fromDate ?? ''"
-          type="date"
           @update:model-value="update({ fromDate: $event || null })"
         />
       </span>
       <span class="filter-field">
         <label for="filter-to">{{ t('rosterUi.list.toDate') }}</label>
-        <InputText
+        <DateField
           id="filter-to"
           :model-value="filter.toDate ?? ''"
-          type="date"
           @update:model-value="update({ toDate: $event || null })"
         />
       </span>

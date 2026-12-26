@@ -6,10 +6,11 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **v1.1.2**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
+Status: **v1.2.0**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
 pilihan urutan log audit; v1.1.1 memperbaiki temuan audit UI/UX (kontras garis input, cincin fokus, label filter,
-spanduk tablet); v1.1.2 memberi label terlihat pada semua filter Select di halaman daftar. Butuh backend **v1.2.0**
-atau lebih baru.
+spanduk tablet); v1.1.2 memberi label terlihat pada semua filter Select di halaman daftar; v1.2.0 menaikkan teks dasar
+akun kru menjadi 16 px dan mengganti input tanggal bawaan peramban dengan pemilih tanggal berbahasa Indonesia. Butuh
+backend **v1.2.0** atau lebih baru.
 Spesifikasi: [docs/PRD-frontend.md](docs/PRD-frontend.md); laporan rilis: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 
 ## Fitur menurut peran
@@ -155,8 +156,6 @@ Hal yang sengaja dipotong dari v1.0.0 (petunjuk kelayakan Ganti dan urutan audit
 3. Tema gelap dan antarmuka bahasa Inggris; struktur i18n dan token warna sudah siap.
 4. Seret dan lepas di penyusun pairing dan Papan kru, dengan alternatif keyboard yang setara.
 5. Pengukuran waktu muat otomatis di CI (Lighthouse CI terhadap citra rilis) dan uji visual.
-6. Dari audit UI v1.1.1: teks dasar 16 px untuk layar kru di ponsel, dan pemilih tanggal yang menggantikan input
-   tanggal bawaan peramban.
 
 ## Lisensi
 

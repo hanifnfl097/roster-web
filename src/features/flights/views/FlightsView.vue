@@ -2,7 +2,6 @@
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,6 +11,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import PagedTable from '@/shared/components/PagedTable.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import TimeText from '@/shared/components/TimeText.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { usePeriodList } from '@/shared/composables/usePeriodList'
 import { usePermissions } from '@/shared/composables/usePermissions'
@@ -143,11 +143,11 @@ function route(row: FlightResponse): string {
       </div>
       <div class="filter-field">
         <label for="flights-from">{{ t('flights.from') }}</label>
-        <InputText id="flights-from" v-model="from" type="date" />
+        <DateField id="flights-from" v-model="from" />
       </div>
       <div class="filter-field">
         <label for="flights-to">{{ t('flights.to') }}</label>
-        <InputText id="flights-to" v-model="to" type="date" />
+        <DateField id="flights-to" v-model="to" />
       </div>
       <span class="filter-field">
         <label id="flights-status-label" for="flights-status">{{

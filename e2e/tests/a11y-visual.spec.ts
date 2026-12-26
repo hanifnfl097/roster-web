@@ -168,3 +168,52 @@ test('the wide-screen hint shows between 768 and 1279 px for schedulers only', a
   await expect(crew.locator('main h1').first()).toBeVisible()
   await expect(crew.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')).toHaveCount(0)
 })
+
+/** Ukuran huruf terhitung elemen (default: body). */
+function fontSize(page: Page, selector = 'body'): Promise<string> {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((el) => getComputedStyle(el).fontSize)
+}
+
+// v1.2.0 (ADR 0002 butir 68 dan 69): teks dasar 16 px untuk kru, termasuk di dialog yang dirender
+// ke body; scheduler tetap 14 px. Pemilih tanggal: Escape menutup kalender saja, dan hari yang
+// dipilih dari kalender tampil dd/mm/yyyy.
+test('crew text is 16 px and the date picker keeps the dialog open on Escape', async ({
+  freshPage,
+}) => {
+  const crew = await pageAs(freshPage, 'ad-1003', 375)
+  await crew.goto('/me/leave')
+  await expect(crew.getByRole('heading', { level: 1, name: 'Cuti saya' })).toBeVisible()
+  expect(await fontSize(crew)).toBe('16px')
+
+  await crew.getByRole('button', { name: 'Ajukan cuti' }).click()
+  const dialog = crew.getByRole('dialog', { name: 'Ajukan cuti' })
+  await expect(dialog).toBeVisible()
+  expect(await fontSize(crew, '[role="dialog"] .p-dialog-content')).toBe('16px')
+  expect(await fontSize(crew, '[role="dialog"] small.help')).toBe('14px')
+
+  const start = dialog.getByLabel('Tanggal mulai')
+  await start.click()
+  const calendar = crew.locator('.p-datepicker-panel')
+  await expect(calendar).toBeVisible()
+  await expect(calendar.locator('thead th').first()).toHaveText('Sn')
+  await start.press('Escape')
+  await expect(calendar).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+
+  await start.click()
+  await calendar
+    .locator('td:not([data-p-other-month="true"]) [data-pc-section="day"]')
+    .filter({ hasText: /^15$/ })
+    .click()
+  await expect(calendar).toHaveCount(0)
+  await expect(start).toHaveValue(/^15\/\d{2}\/\d{4}$/)
+  await expect(dialog).toBeVisible()
+
+  const scheduler = await pageAs(freshPage, 'scheduler1', 1366)
+  await scheduler.goto('/periods')
+  await expect(scheduler.locator('main h1').first()).toBeVisible()
+  expect(await fontSize(scheduler)).toBe('14px')
+})

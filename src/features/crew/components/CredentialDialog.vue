@@ -9,6 +9,7 @@ import { z } from 'zod'
 import type { CredentialResponse } from '@/api/types'
 import FormDialog from '@/shared/components/FormDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { mapFormError } from '@/shared/util/formErrors'
 import { CREDENTIAL_LABEL_KEYS, CREDENTIAL_TYPES, CREW_LIMITS } from '../model/crewRules'
@@ -167,10 +168,9 @@ function reload(): void {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
+          <DateField
             v-bind="{ ...attrs, ...validFromAttrs }"
             v-model="validFrom"
-            type="date"
             :invalid="invalid"
           />
         </template>
@@ -182,10 +182,9 @@ function reload(): void {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
+          <DateField
             v-bind="{ ...attrs, ...validUntilAttrs }"
             v-model="validUntil"
-            type="date"
             :invalid="invalid"
           />
         </template>

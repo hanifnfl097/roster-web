@@ -7,5 +7,6 @@
   "discardTitle": "Buang perubahan?",
   "discardBody": "Isian yang belum disimpan akan hilang.",
   "discardConfirm": "Buang perubahan",
-  "keepEditing": "Lanjut mengisi"
+  "keepEditing": "Lanjut mengisi",
+  "datePlaceholder": "hh/bb/tttt"
 }
