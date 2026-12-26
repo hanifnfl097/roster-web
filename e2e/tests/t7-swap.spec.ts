@@ -18,6 +18,10 @@ const MONTH = '2027-05'
 const FIRST = 'P2705-001'
 const SECOND = 'P2705-002'
 
+// Tiap tes memakai empat sesi peramban dan empat cek axe; di mesin lokal yang sibuk butuh 30-35 s,
+// sedikit di atas batas bawaan 30 s. test.slow() melipatgandakan batasnya untuk file ini saja.
+test.slow()
+
 test.beforeEach(async () => {
   await resetDemoData()
   const api = await apiAs('scheduler1')
