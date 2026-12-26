@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { apiAs, createSmallPeriod, resetDemoData } from '../support/api'
 import { signIn } from '../support/auth'
 import { fillSlotViaDialog, pairingPanel } from '../support/roster'
+import { expect, test } from '../support/fixtures'
 
 // T4 (PRD frontend 19, ADR 0002 butir 15): periode kecil dari fixture API. Scheduler: terbit
 // ditolak selama kursi kosong, lalu berhasil setelah semua kursi diisi lewat dialog. Kru ad-1001
@@ -52,10 +53,10 @@ async function publishAsScheduler(page: Page): Promise<void> {
 }
 
 test('the scheduler publishes after fixing; the crew member gets the notification and the schedule', async ({
-  browser,
+  freshPage,
 }) => {
   test.setTimeout(180_000)
-  const crew = await (await browser.newContext()).newPage()
+  const crew = await freshPage()
   // Jam palsu yang tetap berjalan: polling 60 detik dapat dimajukan tanpa menunggu.
   await crew.clock.install()
   await signIn(crew, 'ad-1001')
@@ -64,7 +65,7 @@ test('the scheduler publishes after fixing; the crew member gets the notificatio
   const bell = crew.getByTestId('notification-bell')
   await expect(bell).toHaveAttribute('aria-label', 'Notifikasi')
 
-  const scheduler = await (await browser.newContext()).newPage()
+  const scheduler = await freshPage()
   await publishAsScheduler(scheduler)
 
   // Polling berikutnya (60 detik) memunculkan jumlah belum dibaca.

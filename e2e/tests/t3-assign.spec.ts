@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
 import { apiAs, pairingByCode, periodByName, resetDemoData } from '../support/api'
 import { signIn } from '../support/auth'
 import { assignDialog, pairingPanel, pickCandidate } from '../support/roster'
+import { expect, test } from '../support/fixtures'
 
 // T3 (PRD frontend 19): penugasan dengan dry-run. AD-1003 ke P2701-T1-6 sebagai kapten melewati
 // batas jam terbang 7 hari pada seed (FLIGHT_TIME_7D_EXCEEDED); kandidat layak tersimpan.

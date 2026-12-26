@@ -1,6 +1,7 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { apiAs, periodByName, resetDemoData } from '../support/api'
-import { signIn } from '../support/auth'
+import { signIn, signInAdmin } from '../support/auth'
+import { expect, test, type FreshPage } from '../support/fixtures'
 
 // Temuan audit UI v1.1.1 yang tidak diperiksa axe, diukur langsung di peramban: kontras garis
 // input (WCAG 1.4.11), cincin fokus input (2.4.7), ukuran target (2.5.8), spanduk tablet (PRD
@@ -22,9 +23,9 @@ test.beforeAll(async () => {
   }
 })
 
-async function pageAs(browser: Browser, username: string, width: number): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height: 800 } })
-  const page = await context.newPage()
+/** Halaman baru selebar `width` yang sudah masuk sebagai `username`. */
+async function pageAs(freshPage: FreshPage, username: string, width: number): Promise<Page> {
+  const page = await freshPage({ viewport: { width, height: 800 } })
   await signIn(page, username)
   return page
 }
@@ -42,10 +43,10 @@ function contrast(a: string, b: string): number {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)
 }
 
-test('form fields have a 3:1 border and a 2 px focus ring', async ({ browser }) => {
-  const page = await pageAs(browser, 'scheduler1', 1366)
+test('form fields have a 3:1 border and a 2 px focus ring', async ({ freshPage }) => {
+  const page = await pageAs(freshPage, 'scheduler1', 1366)
   await page.goto('/audit')
-  const actor = page.locator('#audit-actor')
+  const actor = page.getByLabel('Pelaku', { exact: true })
   await expect(actor).toBeVisible()
   const { border, background } = await actor.evaluate((el) => {
     const s = getComputedStyle(el)
@@ -64,9 +65,9 @@ test('form fields have a 3:1 border and a 2 px focus ring', async ({ browser }) 
 })
 
 test('the error count button is at least 24 px and panel text at least 12 px', async ({
-  browser,
+  freshPage,
 }) => {
-  const page = await pageAs(browser, 'scheduler1', 1366)
+  const page = await pageAs(freshPage, 'scheduler1', 1366)
   await page.goto(rosterUrl)
   const button = page.getByTestId('stat-errors')
   await expect(button).toBeVisible()
@@ -92,8 +93,10 @@ test('the error count button is at least 24 px and panel text at least 12 px', a
 
 // v1.1.2 (ADR 0002 butir 67): filter Select di halaman daftar punya label terlihat, dan kontrol
 // dalam satu baris filter Log audit tetap rata bawah.
-test('list filters have visible labels and the audit filter row lines up', async ({ browser }) => {
-  const page = await pageAs(browser, 'scheduler1', 1366)
+test('list filters have visible labels and the audit filter row lines up', async ({
+  freshPage,
+}) => {
+  const page = await pageAs(freshPage, 'scheduler1', 1366)
   const api = await apiAs('scheduler1')
   const period = await periodByName(api, '2027-01')
   await api.dispose()
@@ -116,7 +119,7 @@ test('list filters have visible labels and the audit filter row lines up', async
   // Baris filter boleh melipat (flex-wrap) bila font lebih lebar, misalnya di runner Linux; yang
   // dijaga adalah kontrol dalam satu baris tetap rata bawah.
   await page.goto('/audit')
-  await expect(page.locator('#audit-actor')).toBeVisible()
+  await expect(page.getByLabel('Pelaku', { exact: true })).toBeVisible()
   const boxes = await page
     .locator('.list-filters .p-select, .list-filters input')
     .evaluateAll((els) =>
@@ -139,7 +142,8 @@ test('list filters have visible labels and the audit filter row lines up', async
     expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2)
   }
 
-  const admin = await pageAs(browser, 'admin', 1366)
+  const admin = await freshPage({ viewport: { width: 1366, height: 800 } })
+  await signInAdmin(admin)
   await admin.goto('/users')
   for (const name of ['Peran', 'Status']) {
     await expect(admin.getByRole('combobox', { name, exact: true })).toBeVisible()
@@ -147,19 +151,19 @@ test('list filters have visible labels and the audit filter row lines up', async
 })
 
 test('the wide-screen hint shows between 768 and 1279 px for schedulers only', async ({
-  browser,
+  freshPage,
 }) => {
-  const tablet = await pageAs(browser, 'scheduler1', 1024)
+  const tablet = await pageAs(freshPage, 'scheduler1', 1024)
   await tablet.goto('/roster')
   const hint = tablet.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')
   await expect(hint).toBeVisible()
 
-  const desktop = await pageAs(browser, 'scheduler1', 1366)
+  const desktop = await pageAs(freshPage, 'scheduler1', 1366)
   await desktop.goto('/roster')
   await expect(desktop.locator('main h1').first()).toBeVisible()
   await expect(desktop.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')).toBeHidden()
 
-  const crew = await pageAs(browser, 'ad-1003', 1024)
+  const crew = await pageAs(freshPage, 'ad-1003', 1024)
   await crew.goto('/me')
   await expect(crew.locator('main h1').first()).toBeVisible()
   await expect(crew.getByText('Layar ini paling nyaman di lebar 1280 px ke atas.')).toHaveCount(0)
