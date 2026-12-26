@@ -221,3 +221,23 @@ export function monthRange(month: string): { from: string; to: string } {
 export function isoWeekdayWib(value: DateInput): number {
   return Number(fmt(value, 'i'))
 }
+
+/**
+ * Tanggal murni YYYY-MM-DD ke Date untuk DatePicker PrimeVue. DatePicker bekerja dengan komponen
+ * tanggal lokal peramban, jadi konversinya memakai tahun/bulan/hari lokal: tidak ada zona yang
+ * terlibat dan hari tidak bergeser. Nilai kosong atau tidak valid menjadi null.
+ */
+export function isoDateToPickerDate(value: string | null | undefined): Date | null {
+  const match = value ? DATE_ONLY.exec(value) : null
+  if (!match) return null
+  const [, y, m, d] = match.map(Number)
+  const date = new Date(y ?? 0, (m ?? 1) - 1, d ?? 1)
+  return date.getMonth() === (m ?? 1) - 1 && date.getDate() === d ? date : null
+}
+
+/** Kebalikan isoDateToPickerDate: Date dari DatePicker ke YYYY-MM-DD, atau '' bila kosong. */
+export function pickerDateToIsoDate(value: Date | null | undefined): string {
+  if (!value || Number.isNaN(value.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+}

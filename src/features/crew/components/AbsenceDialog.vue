@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { useForm } from 'vee-validate'
@@ -9,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
 import FormDialog from '@/shared/components/FormDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { ABSENCE_LABEL_KEYS } from '@/shared/util/domainLabels'
 import { mapFormError } from '@/shared/util/formErrors'
@@ -125,12 +125,7 @@ const submit = handleSubmit(async (values) => {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
-            v-bind="{ ...attrs, ...startAttrs }"
-            v-model="startDate"
-            type="date"
-            :invalid="invalid"
-          />
+          <DateField v-bind="{ ...attrs, ...startAttrs }" v-model="startDate" :invalid="invalid" />
         </template>
       </FormField>
       <FormField
@@ -140,12 +135,7 @@ const submit = handleSubmit(async (values) => {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
-            v-bind="{ ...attrs, ...endAttrs }"
-            v-model="endDate"
-            type="date"
-            :invalid="invalid"
-          />
+          <DateField v-bind="{ ...attrs, ...endAttrs }" v-model="endDate" :invalid="invalid" />
         </template>
       </FormField>
     </div>

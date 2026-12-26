@@ -225,6 +225,23 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     ("Status", bukan "Filter status"), karena filter sudah berada dalam satu grup. Dijaga
     `src/app/filterLabels.test.ts` dan `e2e/tests/a11y-visual.spec.ts`, termasuk kontrol tiap baris filter Log audit yang rata bawah (baris boleh melipat bila font lebih lebar).
 
+## v1.2.0 (teks kru 16 px dan pemilih tanggal)
+
+68. **Teks dasar 16 px untuk akun CREW di semua lebar layar.** `src/app/documentRole.ts` memasang
+    `<html data-role>` dari peran sesi, dan `html[data-role='crew']` menaikkan `--text-sm` ke 1rem, `--text-xs` ke
+    0,875rem, dan `--text-md` ke 1,125rem; judul tidak berubah. Penanda di `<html>` (bukan di shell) agar Dialog,
+    Drawer, dan overlay yang dirender ke `body` ikut membesar. SCHEDULER dan ADMIN tetap 14 px karena tabel dan papan
+    yang padat. Isian dan tombol PrimeVue sudah 16 px secara bawaan. Dijaga `documentRole.test.ts` dan
+    `e2e/tests/a11y-visual.spec.ts`.
+69. **Pemilih tanggal `DateField` menggantikan 24 input tanggal bawaan peramban** (dialog dan filter). Komponen ini
+    membungkus `DatePicker` PrimeVue (PRD bagian 4, tanpa dependensi baru) dengan v-model string `YYYY-MM-DD` atau
+    `''` seperti sebelumnya, sehingga skema form, query string, dan API tidak berubah. Konversi ada di
+    `shared/util/time.ts` (`isoDateToPickerDate`, `pickerDateToIsoDate`) dengan komponen tanggal lokal, jadi hari
+    tidak bergeser oleh zona. Tampilan `dd/mm/yyyy` dengan placeholder `hh/bb/tttt`; kalender berbahasa Indonesia
+    dimulai Senin (kunci tanggal di `primevue-id.json`). Atribut `aria-*` dari `FormField` diteruskan ke isian. Escape
+    saat kalender terbuka hanya menutup kalender, bukan dialog (perilaku bawaan DatePicker 4.5.5, dijaga tes).
+    Input jam tetap bawaan peramban. Dijaga `DateField.test.ts`, `time.test.ts`, dan `a11y-visual.spec.ts`.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

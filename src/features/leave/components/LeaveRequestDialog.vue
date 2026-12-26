@@ -2,7 +2,6 @@
 import { toTypedSchema } from '@vee-validate/zod'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
@@ -13,6 +12,7 @@ import { z } from 'zod'
 import { ApiError } from '@/api/errors'
 import type { LeaveConflict } from '@/api/types'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { describeError } from '@/shared/util/describeError'
 import { ABSENCE_LABEL_KEYS } from '@/shared/util/domainLabels'
@@ -148,10 +148,9 @@ const submit = handleSubmit(async (values) => {
           required
         >
           <template #default="{ attrs, invalid }">
-            <InputText
+            <DateField
               v-bind="{ ...attrs, ...startAttrs }"
               v-model="startDate"
-              type="date"
               :invalid="invalid"
             />
           </template>
@@ -163,12 +162,7 @@ const submit = handleSubmit(async (values) => {
           required
         >
           <template #default="{ attrs, invalid }">
-            <InputText
-              v-bind="{ ...attrs, ...endAttrs }"
-              v-model="endDate"
-              type="date"
-              :invalid="invalid"
-            />
+            <DateField v-bind="{ ...attrs, ...endAttrs }" v-model="endDate" :invalid="invalid" />
           </template>
         </FormField>
       </div>

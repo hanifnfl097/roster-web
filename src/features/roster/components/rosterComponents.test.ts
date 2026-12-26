@@ -193,8 +193,8 @@ describe('PairingList', () => {
       expect(id, text).toBeTruthy()
       expect(wrapper.find(`#${id}`).exists(), text).toBe(true)
     }
-    await wrapper.find(`#${labels.get('Dari tanggal')}`).setValue('2027-01-05')
-    await wrapper.find(`#${labels.get('Sampai tanggal')}`).setValue('2027-01-09')
+    await wrapper.find(`#${labels.get('Dari tanggal')}`).setValue('05/01/2027')
+    await wrapper.find(`#${labels.get('Sampai tanggal')}`).setValue('09/01/2027')
     const filters = wrapper.emitted('update:filter') ?? []
     expect(filters.at(-2)?.[0]).toMatchObject({ fromDate: '2027-01-05' })
     expect(filters.at(-1)?.[0]).toMatchObject({ toDate: '2027-01-09' })

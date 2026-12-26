@@ -62,8 +62,9 @@ describe('FlightFormDialog', () => {
       }),
     )
     await mountEdit()
+    // Pemilih tanggal menampilkan dd/mm/yyyy; nilai form tetap YYYY-MM-DD (lihat body PUT di bawah).
     expect(document.body.querySelector<HTMLInputElement>('#flight-dep-date')?.value).toBe(
-      '2027-01-05',
+      '05/01/2027',
     )
     expect(document.body.querySelector<HTMLInputElement>('#flight-dep-time')?.value).toBe('06:00')
     input('flight-dep-time', '06:30')

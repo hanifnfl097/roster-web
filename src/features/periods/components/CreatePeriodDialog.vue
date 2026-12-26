@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { ApiError } from '@/api/errors'
 import type { PeriodRequest, PeriodResponse } from '@/api/types'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useApis } from '@/shared/composables/useApis'
 import { useNotify } from '@/shared/composables/useNotify'
 import { invalidateAfter } from '@/shared/query'
@@ -136,10 +137,9 @@ const submit = handleSubmit(async (values) => {
           required
         >
           <template #default="{ attrs, invalid }">
-            <InputText
+            <DateField
               v-bind="{ ...attrs, ...startAttrs }"
               v-model="startDate"
-              type="date"
               :invalid="invalid"
             />
           </template>
@@ -151,12 +151,7 @@ const submit = handleSubmit(async (values) => {
           required
         >
           <template #default="{ attrs, invalid }">
-            <InputText
-              v-bind="{ ...attrs, ...endAttrs }"
-              v-model="endDate"
-              type="date"
-              :invalid="invalid"
-            />
+            <DateField v-bind="{ ...attrs, ...endAttrs }" v-model="endDate" :invalid="invalid" />
           </template>
         </FormField>
       </div>

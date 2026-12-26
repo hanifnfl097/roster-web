@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { apiAs, createFreeFlightPeriod, resetDemoData } from '../support/api'
 import { noHorizontalScroll, serious } from '../support/a11y'
 import { signIn, signInAdmin } from '../support/auth'
+import { fillDate } from '../support/dates'
 import { expect, test } from '../support/fixtures'
 
 // T9 (PRD frontend 13 dan 19): ADMIN menambah kru dan kredensialnya; scheduler menyusun pairing
@@ -40,7 +41,7 @@ test('the admin adds a crew member and a credential', async ({ freshPage }) => {
   const dialog = page.getByRole('dialog', { name: 'Tambah kru' })
   await dialog.getByLabel('Nomor pegawai').fill('AD-9001')
   await dialog.getByLabel('Nama lengkap').fill('Kru Uji Fiktif')
-  await dialog.getByLabel('Mulai bekerja').fill('2026-11-02')
+  await fillDate(dialog.getByLabel('Mulai bekerja'), '02/11/2026')
   await choose(page, dialog, 'Kelompok', /^Kabin$/)
   await choose(page, dialog, 'Posisi', /^Purser$/)
   await choose(page, dialog, 'Base', /^CGK/)
@@ -52,8 +53,8 @@ test('the admin adds a crew member and a credential', async ({ freshPage }) => {
   await page.getByRole('button', { name: 'Tambah kredensial' }).click()
   const credential = page.getByRole('dialog', { name: 'Tambah kredensial' })
   await choose(page, credential, 'Jenis', /^Medis$/)
-  await credential.getByLabel('Berlaku dari').fill('2026-11-02')
-  await credential.getByLabel('Berlaku sampai').fill('2030-11-01')
+  await fillDate(credential.getByLabel('Berlaku dari'), '02/11/2026')
+  await fillDate(credential.getByLabel('Berlaku sampai'), '01/11/2030')
   await credential.getByRole('button', { name: 'Tambah', exact: true }).click()
   await expect(credential).toBeHidden()
 

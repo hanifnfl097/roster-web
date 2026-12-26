@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Column from 'primevue/column'
-import InputText from 'primevue/inputtext'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { AbsenceResponse } from '@/api/types'
@@ -9,6 +8,7 @@ import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import DateText from '@/shared/components/DateText.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PagedTable from '@/shared/components/PagedTable.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { usePermissions } from '@/shared/composables/usePermissions'
 import { absenceLabelKey } from '@/shared/util/domainLabels'
@@ -61,11 +61,11 @@ async function remove(): Promise<void> {
     <div class="list-filters">
       <div class="filter-field">
         <label for="absence-filter-from">{{ t('crew.from') }}</label>
-        <InputText id="absence-filter-from" v-model="from" type="date" />
+        <DateField id="absence-filter-from" v-model="from" />
       </div>
       <div class="filter-field">
         <label for="absence-filter-to">{{ t('crew.to') }}</label>
-        <InputText id="absence-filter-to" v-model="to" type="date" />
+        <DateField id="absence-filter-to" v-model="to" />
       </div>
       <Button
         v-if="can('editAbsences')"

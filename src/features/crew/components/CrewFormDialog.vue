@@ -9,6 +9,7 @@ import { z } from 'zod'
 import type { CrewMemberResponse, Position, RoleGroup } from '@/api/types'
 import FormDialog from '@/shared/components/FormDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useReferenceOptions } from '@/shared/composables/useReferenceData'
 import { useNotify } from '@/shared/composables/useNotify'
 import { POSITION_LABEL_KEYS } from '@/shared/util/domainLabels'
@@ -193,12 +194,7 @@ function reload(): void {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
-            v-bind="{ ...attrs, ...hiredOnAttrs }"
-            v-model="hiredOn"
-            type="date"
-            :invalid="invalid"
-          />
+          <DateField v-bind="{ ...attrs, ...hiredOnAttrs }" v-model="hiredOn" :invalid="invalid" />
         </template>
       </FormField>
     </div>

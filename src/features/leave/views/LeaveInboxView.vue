@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Column from 'primevue/column'
 import Drawer from 'primevue/drawer'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,6 +11,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import PagedTable from '@/shared/components/PagedTable.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import TimeText from '@/shared/components/TimeText.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useCrewDirectory } from '@/shared/composables/useCrewDirectory'
 import { absenceLabelKey } from '@/shared/util/domainLabels'
 import { STATUS_LABELS } from '@/shared/util/statusLabels'
@@ -163,11 +163,11 @@ function open(row: LeaveRequestResponse): void {
       </span>
       <div class="date">
         <label for="leave-inbox-from">{{ t('leave.from') }}</label>
-        <InputText id="leave-inbox-from" v-model="from" type="date" />
+        <DateField id="leave-inbox-from" v-model="from" />
       </div>
       <div class="date">
         <label for="leave-inbox-to">{{ t('leave.to') }}</label>
-        <InputText id="leave-inbox-to" v-model="to" type="date" />
+        <DateField id="leave-inbox-to" v-model="to" />
       </div>
     </div>
     <PagedTable

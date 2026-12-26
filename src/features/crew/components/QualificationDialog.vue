@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { useForm } from 'vee-validate'
 import { ref, watch } from 'vue'
@@ -8,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
 import FormDialog from '@/shared/components/FormDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useReferenceOptions } from '@/shared/composables/useReferenceData'
 import { useNotify } from '@/shared/composables/useNotify'
 import { mapFormError } from '@/shared/util/formErrors'
@@ -116,10 +116,9 @@ const submit = handleSubmit(async (values) => {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
+          <DateField
             v-bind="{ ...attrs, ...validFromAttrs }"
             v-model="validFrom"
-            type="date"
             :invalid="invalid"
           />
         </template>
@@ -131,10 +130,9 @@ const submit = handleSubmit(async (values) => {
         :help="t('crew.validUntilOptional')"
       >
         <template #default="{ attrs, invalid }">
-          <InputText
+          <DateField
             v-bind="{ ...attrs, ...validUntilAttrs }"
             v-model="validUntil"
-            type="date"
             :invalid="invalid"
           />
         </template>

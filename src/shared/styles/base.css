@@ -17,6 +17,14 @@ body {
   line-height: 1.5;
 }
 
+/* Akun kru: teks dasar 16 px di semua lebar (ADR 0002 butir 68). Teks kecil ikut naik ke 14 px agar
+   hierarki tetap; judul tidak berubah. Penanda dipasang src/app/documentRole.ts. */
+html[data-role='crew'] {
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-md: 1.125rem;
+}
+
 h1,
 h2,
 h3 {

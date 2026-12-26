@@ -10,6 +10,7 @@ import type { FlightResponse } from '@/api/types'
 import FormDialog from '@/shared/components/FormDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
 import RuleProblems from '@/shared/components/RuleProblems.vue'
+import DateField from '@/shared/components/DateField.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { useReferenceOptions } from '@/shared/composables/useReferenceData'
 import { mapFormError, type FormErrorOutcome } from '@/shared/util/formErrors'
@@ -288,12 +289,7 @@ function reload(): void {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
-            v-bind="{ ...attrs, ...depDateAttrs }"
-            v-model="depDate"
-            type="date"
-            :invalid="invalid"
-          />
+          <DateField v-bind="{ ...attrs, ...depDateAttrs }" v-model="depDate" :invalid="invalid" />
         </template>
       </FormField>
       <FormField
@@ -321,12 +317,7 @@ function reload(): void {
         required
       >
         <template #default="{ attrs, invalid }">
-          <InputText
-            v-bind="{ ...attrs, ...arrDateAttrs }"
-            v-model="arrDate"
-            type="date"
-            :invalid="invalid"
-          />
+          <DateField v-bind="{ ...attrs, ...arrDateAttrs }" v-model="arrDate" :invalid="invalid" />
         </template>
       </FormField>
       <FormField

@@ -1,6 +1,7 @@
 import { apiAs, notificationsOf, resetDemoData } from '../support/api'
 import { noHorizontalScroll, serious } from '../support/a11y'
 import { signIn } from '../support/auth'
+import { fillDate } from '../support/dates'
 import { expect, test } from '../support/fixtures'
 
 // T6 bagian FM3 (PRD frontend 15 dan 19): kru mengajukan cuti lalu membatalkannya; scheduler
@@ -16,8 +17,8 @@ test('the crew member requests leave and cancels it', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajukan cuti' }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Ajukan cuti' })
-  await dialog.getByLabel('Tanggal mulai').fill('2027-06-14')
-  await dialog.getByLabel('Tanggal selesai').fill('2027-06-16')
+  await fillDate(dialog.getByLabel('Tanggal mulai'), '14/06/2027')
+  await fillDate(dialog.getByLabel('Tanggal selesai'), '16/06/2027')
   await dialog.getByLabel('Catatan').fill('Acara keluarga')
   await dialog.getByRole('button', { name: 'Kirim pengajuan' }).click()
   await expect(dialog).toBeHidden()

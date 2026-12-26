@@ -72,8 +72,8 @@ describe('CreatePeriodDialog', () => {
     mountWithApp(CreatePeriodDialog, app, { props: { visible: true } })
     await flushPromises()
     input('period-name', 'Maret 2027')
-    input('period-start', '2027-03-31')
-    input('period-end', '2027-03-01')
+    input('period-start', '31/03/2027')
+    input('period-end', '01/03/2027')
     await clickBody('Buat')
     await until(() =>
       document.body.textContent?.includes('Tanggal selesai tidak boleh sebelum tanggal mulai.'),
@@ -93,8 +93,8 @@ describe('CreatePeriodDialog', () => {
     mountWithApp(CreatePeriodDialog, app, { props: { visible: true } })
     await flushPromises()
     input('period-name', 'Januari 2027 B')
-    input('period-start', '2027-01-15')
-    input('period-end', '2027-02-15')
+    input('period-start', '15/01/2027')
+    input('period-end', '15/02/2027')
     await clickBody('Buat')
     await until(() => document.body.querySelector('#period-end-error'))
     expect(document.body.querySelector('#period-end-error')?.textContent).toContain(
@@ -114,8 +114,8 @@ describe('CreatePeriodDialog', () => {
     const wrapper = mountWithApp(CreatePeriodDialog, app, { props: { visible: true } })
     await flushPromises()
     input('period-name', '  Maret 2027 ')
-    input('period-start', '2027-03-01')
-    input('period-end', '2027-03-31')
+    input('period-start', '01/03/2027')
+    input('period-end', '31/03/2027')
     await clickBody('Buat')
     await until(() => wrapper.emitted('created'))
     expect(body).toEqual({ name: 'Maret 2027', startDate: '2027-03-01', endDate: '2027-03-31' })
