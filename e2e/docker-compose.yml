@@ -30,6 +30,9 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx512m
       # E2E masuk berulang kali dari satu alamat; batas login demo (10/menit) dinaikkan di sini saja.
       ROSTER_SECURITY_RATELIMIT_LOGINPERMINUTE: '300'
+      # Persiapan data E2E (mis. createSwapPeriod di t7) mengirim ratusan POST beruntun dari alamat yang
+      # sama; di runner CI yang cepat batas bawaan 300/menit sempat terlampaui (429). Hanya untuk E2E.
+      ROSTER_SECURITY_RATELIMIT_OTHERPERMINUTE: '3000'
     ports:
       - '127.0.0.1:${E2E_API_PORT:-8095}:8080'
 

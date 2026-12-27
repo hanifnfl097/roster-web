@@ -297,6 +297,10 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     `overflow: hidden`. Tampilan grafik setelah dimuat tidak berubah. Dijaga tes `t11-mobile-layout` yang menahan
     unduhan chunk chart.js selama pengukuran. Backend dan kontrak tidak berubah; versi API bawaan tetap 1.4.1.
 
+    Stack E2E juga menaikkan batas laju permintaan non-login API menjadi 3000 per menit
+    (`ROSTER_SECURITY_RATELIMIT_OTHERPERMINUTE`). Persiapan data `t7-swap` mengirim ratusan POST beruntun dari
+    satu alamat dan di CI sempat terkena 429 dengan batas bawaan 300. Demo dan produksi tetap memakai batas bawaan.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |
