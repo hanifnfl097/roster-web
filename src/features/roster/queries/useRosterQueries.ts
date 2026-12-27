@@ -1,8 +1,9 @@
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import type { AbsenceResponse, Position, ViolationQuery } from '@/api/types'
 import { useApis } from '@/shared/composables/useApis'
 import { fetchAllPages, queryKeys } from '@/shared/query'
+import { downloadBlob } from '@/shared/util/downloadBlob'
 
 export { useActiveCrew } from '@/shared/composables/useCrewDirectory'
 export { useAircraftTypes, useAirports } from '@/shared/composables/useReferenceData'
@@ -16,6 +17,18 @@ export function usePeriod(periodId: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => queryKeys.period(toValue(periodId))),
     queryFn: () => periods.get(toValue(periodId)),
+  })
+}
+
+/** Mengunduh roster satu periode sebagai CSV (ADR backend 0002 butir 87). */
+export function useDownloadRosterCsv() {
+  const { reports } = useApis()
+  return useMutation({
+    meta: { localErrors: true },
+    mutationFn: async (period: { id: string; startDate: string; endDate: string }) => {
+      const blob = await reports.rosterCsv(period.id)
+      downloadBlob(blob, `roster-${period.startDate}-${period.endDate}.csv`)
+    },
   })
 }
 
