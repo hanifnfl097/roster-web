@@ -1,5 +1,9 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.4.2** (28 Desember 2026): grafik beban kerja tidak lagi melebarkan halaman 375 px sesaat sebelum chart.js
+> selesai dimuat; kanvasnya dikunci selebar wadah (ADR 0002 butir 75, tes baru di `t11-mobile-layout`). Backend
+> tetap v1.4.1.
+
 > **v1.4.1** (27 Desember 2026): halaman scheduler dan admin tidak lagi menggulir mendatar di layar 375 px; tabel
 > dan papan kru menggulir di wadahnya sendiri (ADR 0002 butir 73, `t11-mobile-layout`). Versi API bawaan 1.4.1, yang
 > menulis posisi kabin "Pramugari/a" di CSV dan notifikasi (butir 74). Flake `t6-leave` tidak terulang dalam 20 kali

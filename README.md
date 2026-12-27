@@ -6,13 +6,14 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **v1.4.1**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
+Status: **v1.4.2**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
 pilihan urutan log audit; v1.1.1 memperbaiki temuan audit UI/UX (kontras garis input, cincin fokus, label filter,
 spanduk tablet); v1.1.2 memberi label terlihat pada semua filter Select di halaman daftar; v1.2.0 menaikkan teks dasar
 akun kru menjadi 16 px dan mengganti input tanggal bawaan peramban dengan pemilih tanggal berbahasa Indonesia; v1.2.1
 memakai kode pairing pendek di kalender bulanan kru; v1.3.0 menampilkan rekan sepenerbangan di kartu duty kru;
 v1.4.0 menambah tombol Unduh CSV roster periode untuk admin dan scheduler; v1.4.1 menghapus gulir mendatar di
-halaman scheduler dan admin pada layar ponsel 375 px.
+halaman scheduler dan admin pada layar ponsel 375 px; v1.4.2 mencegah grafik beban kerja melebarkan halaman sesaat
+sebelum pustaka grafiknya selesai dimuat.
 Butuh backend **v1.4.0** atau lebih baru (v1.4.1 menulis posisi kabin "Pramugari/a" di CSV dan notifikasi).
 Spesifikasi: [docs/PRD-frontend.md](docs/PRD-frontend.md); laporan rilis: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 

@@ -81,3 +81,43 @@ test('the wide pairing table scrolls inside its own box', async ({ page }) => {
   expect(['auto', 'scroll']).toContain(sizes.overflowX)
   expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
 })
+
+// v1.4.2: PrimeVue Chart memuat chart.js secara dinamis. Selama pustaka itu belum tiba, kanvasnya
+// masih berukuran bawaan 300 x 150; tinggi wadah yang besar sempat menariknya selebar ribuan piksel.
+test('the workload chart stays within the screen while chart.js is still loading', async ({
+  page,
+}) => {
+  await signIn(page, 'scheduler1')
+  let release: () => void = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let markRequested: () => void = () => {}
+  const requested = new Promise<void>((resolve) => (markRequested = resolve))
+  await page.route(
+    // Vite menamai chunk chart.js/auto "auto-<hash>.js", baik di dev maupun di build.
+    (url) => /\/auto-[\w-]+\.js$/.test(url.pathname),
+    async (route) => {
+      markRequested()
+      await held
+      await route.continue()
+    },
+  )
+  await page.goto(`/reports/workload?period=${periodId}`)
+  // Pastikan chart.js benar-benar tertahan, supaya tes ini tidak lulus tanpa menguji apa pun.
+  await requested
+  const canvas = page.getByTestId('workload-chart').locator('canvas')
+  await expect(canvas).toBeAttached()
+  // Wadahnya cukup tinggi untuk memicu pelebaran lama: kanvas 2:1 setinggi wadah > lebar layar.
+  const boxHeight = await page
+    .getByTestId('workload-chart')
+    .locator('.canvas')
+    .evaluate((el) => el.getBoundingClientRect().height)
+  expect(boxHeight * 2).toBeGreaterThan(375)
+  const width = await canvas.evaluate((el) => el.getBoundingClientRect().width)
+  expect(width).toBeLessThanOrEqual(375)
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+
+  release()
+  // Setelah chart.js tiba, grafik tergambar selebar wadahnya dan halaman tetap tidak melebar.
+  await expect(canvas).toHaveAttribute('style', /width/)
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+})
