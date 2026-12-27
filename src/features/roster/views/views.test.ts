@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
 import type { PairingResponse } from '@/api/types'
@@ -118,6 +118,37 @@ describe('RosterView', () => {
     await until(() => wrapper.find('#filter-unfilled').exists())
     await wrapper.find('#filter-unfilled').setValue(true)
     await until(() => seen.pairings?.some((q) => q.get('unfilled') === 'true'))
+  })
+
+  it('downloads the roster of the period as a CSV file named after its dates', async () => {
+    rosterData()
+    let asked: string | null = null
+    server.use(
+      http.get(`${API}/api/v1/reports/roster.csv`, ({ request }) => {
+        asked = new URL(request.url).searchParams.get('periodId')
+        return new HttpResponse('Kode pairing\r\n', { headers: { 'Content-Type': 'text/csv' } })
+      }),
+    )
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:csv'), revokeObjectURL: vi.fn() })
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download)
+    })
+    try {
+      const app = await signedInApp('SCHEDULER')
+      await app.router.push(`/periods/${PERIOD_ID}/roster`)
+      const wrapper = mountWithApp(Root, app)
+      await until(() => wrapper.findAll('button').some((b) => b.text() === 'Unduh CSV'))
+      const button = wrapper.findAll('button').find((b) => b.text() === 'Unduh CSV')
+      await button?.trigger('click')
+      await until(() => names.length > 0)
+      expect(names).toEqual(['roster-2027-01-01-2027-01-31.csv'])
+      expect(asked).toBe(PERIOD_ID)
+    } finally {
+      click.mockRestore()
+    }
   })
 
   it('switches to the board and marks the cell of a violating assignment', async () => {

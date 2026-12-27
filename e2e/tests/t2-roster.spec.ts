@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { apiAs, pairingByCode, periodByName, resetDemoData } from '../support/api'
 import { serious } from '../support/a11y'
 import { signIn } from '../support/auth'
@@ -55,6 +56,38 @@ test('violations open from the roster and on their own page', async ({ page }) =
   await page.getByRole('link', { name: 'Halaman pelanggaran' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pelanggaran periode' })).toBeVisible()
   await expect(page.getByTestId('violation-item').first()).toBeVisible()
+})
+
+test('the scheduler downloads the roster as CSV, one row per assignment', async ({ page }) => {
+  const api = await apiAs('scheduler1')
+  const {
+    page: { totalElements },
+  } = await api.get<{ page: { totalElements: number } }>(
+    `/api/v1/assignments?periodId=${periodId}&size=1`,
+  )
+  await api.dispose()
+
+  await signIn(page, 'scheduler1')
+  await page.goto(`/periods/${periodId}/roster`)
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Unduh CSV' }).click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe('roster-2027-01-01-2027-01-31.csv')
+
+  const text = readFileSync(await download.path(), 'utf8')
+  expect(text.startsWith('\uFEFF')).toBe(true)
+  const lines = text
+    .slice(1)
+    .split('\r\n')
+    .filter((line) => line !== '')
+  expect(lines[0]).toBe(
+    'Kode pairing,Lapor,Bebas tugas,Rute,Tipe pesawat,Posisi,Nomor pegawai,Nama,Menit terbang',
+  )
+  expect(lines).toHaveLength(totalElements + 1)
+  // T1 (seed): kapten AD-1003 lapor 06:00 WIB untuk P2701-T1-1.
+  expect(
+    lines.filter((line) => line.startsWith('P2701-T1-1,2027-01-04 06:00,2027-01-04 13:45,')),
+  ).toEqual([expect.stringContaining(',Kapten,AD-1003,')])
 })
 
 test('periods and roster have no serious accessibility violations', async ({ page }) => {

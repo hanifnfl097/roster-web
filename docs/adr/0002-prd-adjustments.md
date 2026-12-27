@@ -260,6 +260,15 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     berlabel `Rekan bertugas` untuk pembaca layar. Dijaga `DutyCard.test.ts`, `buildAgenda.test.ts`, `me.test.ts`,
     dan `e2e/tests/t6-my-schedule.spec.ts`.
 
+## v1.4.0 (ekspor CSV roster)
+
+72. **Tombol "Unduh CSV" di toolbar halaman roster periode** memanggil `GET /reports/roster.csv` (backend v1.4.0, ADR
+    0002 backend butir 87; keputusan pemilik proyek 27 Desember 2026). Hanya tampil untuk kemampuan `viewReports`
+    (admin dan scheduler). Berkas diunduh lewat `downloadBlob` karena butuh header Bearer, dengan nama
+    `roster-<tanggalMulai>-<tanggalSelesai>.csv` dari data periode. Isi berkas (kolom, zona waktu, pemisah) ditentukan
+    backend dan tidak diurai klien. Galat tampil sebagai toast. Dijaga `fm4aApis.test.ts`, `views.test.ts`, dan
+    `e2e/tests/t2-roster.spec.ts`.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

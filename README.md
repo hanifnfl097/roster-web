@@ -6,12 +6,13 @@ dan menerbitkan roster bulanan pilot dan awak kabin maskapai fiktif **AeroDemo A
 > Data seluruhnya fiktif. Ini demo portofolio, **bukan alat operasional maskapai**. Semua aturan roster
 > dihitung backend; frontend hanya menampilkan hasil dan penjelasannya.
 
-Status: **v1.3.0**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
+Status: **v1.4.0**, seluruh fase 2 (FM0 sampai FM4) selesai. v1.1.0 menambah petunjuk kelayakan di dialog Ganti dan
 pilihan urutan log audit; v1.1.1 memperbaiki temuan audit UI/UX (kontras garis input, cincin fokus, label filter,
 spanduk tablet); v1.1.2 memberi label terlihat pada semua filter Select di halaman daftar; v1.2.0 menaikkan teks dasar
 akun kru menjadi 16 px dan mengganti input tanggal bawaan peramban dengan pemilih tanggal berbahasa Indonesia; v1.2.1
-memakai kode pairing pendek di kalender bulanan kru; v1.3.0 menampilkan rekan sepenerbangan di kartu duty kru.
-Butuh backend **v1.3.0** atau lebih baru.
+memakai kode pairing pendek di kalender bulanan kru; v1.3.0 menampilkan rekan sepenerbangan di kartu duty kru;
+v1.4.0 menambah tombol Unduh CSV roster periode untuk admin dan scheduler.
+Butuh backend **v1.4.0** atau lebih baru.
 Spesifikasi: [docs/PRD-frontend.md](docs/PRD-frontend.md); laporan rilis: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 
 ## Fitur menurut peran
@@ -115,7 +116,7 @@ docker compose -f e2e/docker-compose.yml down -v
 
 Skenario T1 sampai T9, Demo, dan a11y (axe dan CSP pada halaman utama tiap peran); Demo menjalankan solver
 sungguhan, sehingga rangkaian penuh butuh sekitar 7 menit. Image backend mengikuti `ROSTER_IMAGE_TAG` (bawaan
-`1.2.0`).
+`1.4.0`).
 
 Waktu muat pada 4G tersimulasi diukur terhadap citra web (`docker compose up`), tidak berjalan di CI biasa:
 

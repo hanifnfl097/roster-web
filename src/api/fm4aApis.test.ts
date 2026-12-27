@@ -158,4 +158,25 @@ describe('UsersApiImpl, AuditApiImpl, ReportsApiImpl', () => {
     await reports.workload(SUB)
     expect(report[0]?.query).toBe(`periodId=${SUB}`)
   })
+
+  it('downloads the roster CSV of a period as a blob with the bearer header', async () => {
+    let accept: string | null = null
+    let auth: string | null = null
+    let query = ''
+    server.use(
+      http.get(`${API}/api/v1/reports/roster.csv`, ({ request }) => {
+        accept = request.headers.get('Accept')
+        auth = request.headers.get('Authorization')
+        query = new URL(request.url).search
+        return new HttpResponse('\uFEFFKode pairing,Lapor\r\n', {
+          headers: { 'Content-Type': 'text/csv;charset=UTF-8' },
+        })
+      }),
+    )
+    const blob = await reports.rosterCsv(SUB)
+    expect(await blob.text()).toContain('Kode pairing,Lapor')
+    expect(accept).toBe('text/csv')
+    expect(auth).toMatch(/^Bearer /)
+    expect(query).toBe(`?periodId=${SUB}`)
+  })
 })

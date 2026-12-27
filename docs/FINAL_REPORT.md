@@ -1,5 +1,9 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.4.0** (27 Desember 2026): tombol "Unduh CSV" di toolbar halaman roster periode untuk admin dan scheduler,
+> memanggil `GET /reports/roster.csv` backend v1.4.0 (ADR 0002 butir 72). Butuh backend v1.4.0; kontrak disalin
+> byte-identik dari tag backend `v1.4.0`.
+
 > **v1.3.0** (27 Desember 2026): kartu duty kru menampilkan rekan sepenerbangan (posisi, nama, nomor pegawai) dari
 > `ScheduleItem.crewmates` backend v1.3.0 (ADR 0002 butir 71). Butuh backend v1.3.0; kontrak disalin byte-identik
 > dari tag backend `v1.3.0`.

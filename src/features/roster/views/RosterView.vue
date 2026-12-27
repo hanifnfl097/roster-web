@@ -11,6 +11,7 @@ import type { Severity, Violation } from '@/api/types'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import ViolationList from '@/shared/components/ViolationList.vue'
+import { useNotify } from '@/shared/composables/useNotify'
 import { usePermissions } from '@/shared/composables/usePermissions'
 import { queryKeys } from '@/shared/query'
 import { isUuid } from '@/shared/util/uuid'
@@ -27,6 +28,7 @@ import {
   useActiveCrew,
   useAircraftTypes,
   useAirports,
+  useDownloadRosterCsv,
   usePeriod,
   usePeriodAbsences,
   usePeriodAssignments,
@@ -63,6 +65,18 @@ function setQuery(patch: LocationQueryRaw, mode: 'push' | 'replace' = 'replace')
 }
 
 const period = usePeriod(() => props.periodId)
+const notify = useNotify()
+const downloadCsv = useDownloadRosterCsv()
+
+async function downloadRosterCsv(): Promise<void> {
+  const { startDate, endDate } = period.data.value ?? {}
+  if (!startDate || !endDate) return
+  try {
+    await downloadCsv.mutateAsync({ id: props.periodId, startDate, endDate })
+  } catch (error) {
+    notify.error(error)
+  }
+}
 const summary = usePeriodSummary(() => props.periodId)
 const violations = usePeriodViolations(() => props.periodId)
 const unfilledOnly = ref(false)
@@ -214,6 +228,16 @@ const notEditable = computed(() => period.data.value?.status === 'ARCHIVED')
         <RouterLink :to="{ name: 'period-violations', params: { periodId } }" class="link">
           {{ t('rosterUi.violationsPage') }}
         </RouterLink>
+        <Button
+          v-if="can('viewReports')"
+          :label="t('rosterUi.downloadCsv')"
+          icon="pi pi-download"
+          severity="secondary"
+          outlined
+          size="small"
+          :loading="downloadCsv.isPending.value"
+          @click="downloadRosterCsv"
+        />
         <Button
           v-if="canCreatePairing && view === 'list'"
           class="create-pairing"
