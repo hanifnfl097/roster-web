@@ -167,7 +167,9 @@ async function logout(): Promise<void> {
 <style scoped>
 .shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  /* minmax(0, 1fr): kolom konten tidak boleh melebar mengikuti tabel atau papan yang lebar; isi
+     selebar itu menggulir di wadahnya sendiri (v1.4.1). */
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: var(--topbar-height) auto 1fr auto;
   grid-template-areas:
     'sidebar topbar'
@@ -178,7 +180,7 @@ async function logout(): Promise<void> {
 }
 
 .shell.collapsed {
-  grid-template-columns: var(--sidebar-width-collapsed) 1fr;
+  grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
 }
 
 .skip-link {
@@ -315,6 +317,7 @@ nav ul {
 
 .content {
   grid-area: content;
+  min-width: 0;
   padding: var(--space-6);
   outline: none;
 }
@@ -329,7 +332,7 @@ nav ul {
 @media (max-width: 767px) {
   .shell,
   .shell.collapsed {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'topbar' 'banner' 'content' 'footer';
   }
 

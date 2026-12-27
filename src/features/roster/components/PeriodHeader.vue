@@ -291,6 +291,7 @@ function showInRoster(): void {
 <style scoped>
 .period-header {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -325,6 +326,13 @@ h1 {
   grid-template-columns: repeat(4, minmax(8rem, 12rem));
   gap: var(--space-3);
   margin: 0;
+}
+
+/* Ponsel dan tablet (v1.4.1): empat kartu tidak muat sebaris, jadi 2 x 2. */
+@media (max-width: 1023px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+  }
 }
 
 .stat {

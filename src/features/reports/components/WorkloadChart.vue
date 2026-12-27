@@ -92,6 +92,7 @@ const summary = computed(() => {
 <style scoped>
 .chart {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
