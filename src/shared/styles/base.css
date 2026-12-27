@@ -76,9 +76,21 @@ small {
   }
 }
 
+/*
+ * Akar setiap halaman di dalam main (v1.4.1). Grid tanpa definisi kolom memakai kolom `auto` yang
+ * ikut melebar selebar tabel atau papan terlebar, sehingga seluruh halaman menggulir mendatar di
+ * ponsel. Satu kolom `minmax(0, 1fr)` membuat isi selebar itu menggulir di wadahnya sendiri.
+ * Halaman yang menetapkan kolomnya sendiri tetap menang karena selektor scoped lebih spesifik.
+ */
+.content > * {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 /* Halaman daftar data master (FM4): kepala dengan aksi, baris filter, tautan baris. */
 .list-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }

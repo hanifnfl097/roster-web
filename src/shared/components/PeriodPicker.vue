@@ -54,4 +54,21 @@ const selected = computed({
 .select {
   min-width: 12rem;
 }
+
+/* Ponsel (v1.4.1): label tetap terbaca pembaca layar, kotak pilihan menyempit agar tombol Keluar
+   tidak terdorong keluar layar. */
+@media (max-width: 767px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .select {
+    min-width: 8rem;
+  }
+}
 </style>

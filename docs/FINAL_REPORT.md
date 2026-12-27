@@ -1,5 +1,10 @@
 # Laporan rilis v1.0.0 (frontend)
 
+> **v1.4.1** (27 Desember 2026): halaman scheduler dan admin tidak lagi menggulir mendatar di layar 375 px; tabel
+> dan papan kru menggulir di wadahnya sendiri (ADR 0002 butir 73, `t11-mobile-layout`). Versi API bawaan 1.4.1, yang
+> menulis posisi kabin "Pramugari/a" di CSV dan notifikasi (butir 74). Flake `t6-leave` tidak terulang dalam 20 kali
+> jalan beruntun, sehingga tesnya tidak diubah.
+
 > **v1.4.0** (27 Desember 2026): tombol "Unduh CSV" di toolbar halaman roster periode untuk admin dan scheduler,
 > memanggil `GET /reports/roster.csv` backend v1.4.0 (ADR 0002 butir 72). Butuh backend v1.4.0; kontrak disalin
 > byte-identik dari tag backend `v1.4.0`.

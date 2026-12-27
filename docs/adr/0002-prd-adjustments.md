@@ -269,6 +269,24 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     backend dan tidak diurai klien. Galat tampil sebagai toast. Dijaga `fm4aApis.test.ts`, `views.test.ts`, dan
     `e2e/tests/t2-roster.spec.ts`.
 
+## v1.4.1 (tata letak ponsel untuk scheduler dan admin)
+
+73. **Halaman scheduler dan admin tidak menggulir mendatar di layar 375 px.** PRD frontend hanya mewajibkan ini untuk
+    halaman kru, tetapi 12 halaman scheduler dan admin melebar sampai +1967 px. Penyebabnya grid tanpa definisi kolom:
+    kolom `auto` ikut melebar selebar tabel atau papan terlebar. Perbaikannya:
+    - kolom shell `minmax(0, 1fr)`;
+    - satu aturan global `.content > *` di `base.css` untuk akar setiap halaman;
+    - kolom `minmax(0, 1fr)` pada grid bertingkat (header periode, area kerja roster, daftar pairing, grafik laporan,
+      panel referensi).
+
+    Tabel dan papan kru kini menggulir di dalam wadahnya sendiri. Di bawah 768 px label "Periode" di topbar hanya
+    untuk pembaca layar. Di bawah 1024 px kartu statistik periode tampil 2 x 2. Tampilan 1024 dan 1366 px tidak
+    berubah. Dijaga `e2e/tests/t11-mobile-layout.spec.ts`.
+
+74. **Label posisi kabin "Pramugari/a" di semua tempat** (keputusan pemilik proyek, 27 Desember 2026). Frontend sudah
+    memakainya. Backend v1.4.1 (ADR 0002 backend butir 88) menyamakan kolom Posisi di CSV roster dan teks notifikasi.
+    Versi API bawaan compose dan E2E naik ke 1.4.1; kontrak tidak berubah, sehingga salinannya tetap dari `v1.4.0`.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

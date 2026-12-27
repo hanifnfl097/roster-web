@@ -171,6 +171,7 @@ function rowClass(row: PairingRow): string | undefined {
 <style scoped>
 .pairing-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
