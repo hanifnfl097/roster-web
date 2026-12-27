@@ -287,6 +287,20 @@ Setiap butir punya alasan; bila alasannya hilang, butir itu dicabut.
     memakainya. Backend v1.4.1 (ADR 0002 backend butir 88) menyamakan kolom Posisi di CSV roster dan teks notifikasi.
     Versi API bawaan compose dan E2E naik ke 1.4.1; kontrak tidak berubah, sehingga salinannya tetap dari `v1.4.0`.
 
+## v1.4.2 (kanvas grafik beban kerja)
+
+75. **Grafik beban kerja tidak melebarkan halaman selagi chart.js dimuat.** PrimeVue Chart memuat chart.js secara
+    dinamis. Sebelum pustaka itu tiba, kanvas masih berukuran bawaan 300 x 150. Aturan `height: 100% !important`
+    menariknya setinggi wadah, dan lebarnya ikut membesar 2:1. Di demo (daftar kru panjang) halaman 375 px sempat
+    melebar +1938 px selama sekitar seperempat detik, yang tidak tertangkap butir 73 karena diukur setelah grafik
+    tergambar. Kanvas kini juga dikunci `width: 100% !important` dan `max-width: 100%`, dan wadahnya
+    `overflow: hidden`. Tampilan grafik setelah dimuat tidak berubah. Dijaga tes `t11-mobile-layout` yang menahan
+    unduhan chunk chart.js selama pengukuran. Backend dan kontrak tidak berubah; versi API bawaan tetap 1.4.1.
+
+    Stack E2E juga menaikkan batas laju permintaan non-login API menjadi 3000 per menit
+    (`ROSTER_SECURITY_RATELIMIT_OTHERPERMINUTE`). Persiapan data `t7-swap` mengirim ratusan POST beruntun dari
+    satu alamat dan di CI sempat terkena 429 dengan batas bawaan 300. Demo dan produksi tetap memakai batas bawaan.
+
 ## Hasil verifikasi FM0 (PRD "Hal yang harus diverifikasi")
 
 | Butir               | Hasil                                                                                                                                                             |

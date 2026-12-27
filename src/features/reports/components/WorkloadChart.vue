@@ -108,13 +108,20 @@ const summary = computed(() => {
 .canvas {
   position: relative;
   width: 100%;
+  overflow: hidden;
 }
 
 .fill {
   height: 100%;
 }
 
+/*
+ * Lebar dikunci bersama tinggi (v1.4.2). Sebelum chart.js tiba, kanvas masih 300 x 150; bila hanya
+ * tingginya yang ditarik setinggi wadah, lebarnya ikut membesar 2:1 dan sesaat melebarkan halaman.
+ */
 .fill :deep(canvas) {
+  width: 100% !important;
+  max-width: 100%;
   height: 100% !important;
 }
 
